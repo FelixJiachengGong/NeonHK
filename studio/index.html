@@ -42,7 +42,7 @@
     <div id="divider" role="slider" tabindex="0" aria-label="原片显示比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><i><svg><use href="#arrows"/></svg></i></div>
    </div>
    <button id="empty"><svg><use href="#image"/></svg><strong>选择或拖入照片</strong><span>JPG · PNG · WebP</span></button>
-   <div id="busy" hidden role="status"><i></i><span id="progress">正在本机分析画面…</span></div>
+   <div id="busy" hidden role="status"><i></i><span id="progress">正在本机分析画面…</span><button id="basic" hidden>先用基础调色</button></div>
   </div>
   <div class="under">
    <div class="meta"><span id="demo" hidden>示例</span><strong id="name">尚未选择照片</strong>
@@ -70,7 +70,7 @@
    </div>
    <p id="desc">轻调冷暖，保留原有光色。</p>
    <button id="analysis" hidden title="查看 AI 识别区域" aria-haspopup="dialog"></button>
-   <span id="adapt" hidden><svg><use href="#auto"/></svg><span></span></span>
+   <p id="adapt" hidden></p>
   </section>
   <section class="export">
    <div class="size"><span>PNG</span><span id="size">完整画面</span></div>
@@ -83,8 +83,8 @@
 <dialog id="regions" aria-labelledby="regionTitle">
  <div class="dhead"><h2 id="regionTitle">AI 识别区域</h2><button id="closeRegions" class="icon" aria-label="关闭识别图"><svg><use href="#close"/></svg></button></div>
  <canvas id="overlay" aria-label="原片和估计的主要区域"></canvas>
- <div id="legend"></div>
- <p>彩色标记显示模型较有把握的区域。树影、远景和霓虹可能被误认。分区只影响调色力度，标记不会出现在成片中。</p>
+ <div id="legend" role="group" aria-label="单独查看类别"></div><p id="hint" aria-live="polite"></p>
+ <p>仅标出较有把握的区域。树影、远景和霓虹可能被误认。</p>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="dhead"><h2 id="guideTitle">使用说明</h2><button class="icon" aria-label="关闭说明" id="exit"><svg><use href="#close"/></svg></button></div>
@@ -92,7 +92,7 @@
  <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 DeepLab 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
  <h3>对比与放大</h3><p>左右拖动圆形手柄或用方向键移动分界线。点「调色后」看全图。点放大镜后拖动查看细节，再点一次返回。</p>
  <h3>本机保存</h3><p>照片只在当前页面内处理。保存时导出完整画面的 PNG，不包含分界线、标记和原始定位信息。大图会等比缩小至约 340 万像素，最长边 5000 像素。保存按钮上方显示实际尺寸。</p>
- <h3>本地 AI</h3><p>NeonHK 1.0 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型只参与区域判断，照片不会用于训练。</p><!-- attribution --><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
+ <h3>本地 AI</h3><p>NeonHK 1.1 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型对原图和镜像各判断一次，再对齐边界。照片不会用于训练。</p><!-- attribution --><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
 </dialog>
 <script id="worker" type="text/plain">/* WORKER */</script>
 <script id="core">/* CORE */</script>

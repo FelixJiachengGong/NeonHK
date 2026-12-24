@@ -1,6 +1,6 @@
 {
   "name": "neonhk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Private, in-browser Hong Kong colour grading with DeepLab semantic segmentation and TensorFlow.js",
   "private": true,
   "scripts": {

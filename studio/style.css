@@ -162,3 +162,13 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
 @media(max-width:600px){.repo{font-size:13px}.right{gap:7px}.views button{font-size:12px}}
 @media(max-width:445px){.privacy{font-size:0;gap:0}.privacy:after{content:'本机处理';font-size:12px;margin-left:4px}#analysis{font-size:13px}}
 @media(max-width:360px){.privacy{display:none}}
+
+#adapt{display:block;float:none;margin:8px 0 0;font-size:14px;line-height:1.55;color:#c6d1ce}
+#basic{padding:8px 16px;background:#292e33;border:1px solid #64696d;font-size:14px}
+#analysis{font-size:13px}
+#legend button{font-size:14px;gap:6px;padding:6px 10px;border-radius:20px;color:#d4d9df;border:1px solid #43484c}
+#legend button[aria-pressed=true]{background:#f3f3ef;color:#15181c;border-color:transparent}
+#legend{gap:7px}
+#hint{margin:14px 0 0;color:var(--ink);font-size:15px}
+#regions p:last-child{font-size:13px}
+@media(max-width:600px){#regions{padding:16px}#legend button{font-size:13px;padding:5px 8px}#overlay{max-height:46svh}}
