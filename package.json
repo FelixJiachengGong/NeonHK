@@ -1,14 +1,16 @@
 {
   "name": "neonhk",
   "version": "1.0.0",
-  "description": "Local, adaptive Hong Kong colour grading with skin, highlight and shadow protection",
+  "description": "Private, in-browser Hong Kong colour grading with DeepLab semantic segmentation and TensorFlow.js",
   "private": true,
   "scripts": {
     "render": "node src/export.cjs",
     "test": "node --test test/*.test.cjs",
     "model": "node tools/get-model.cjs",
     "studio": "node studio/build.cjs",
-    "grade": "node src/local.cjs"
+    "grade": "node src/local.cjs",
+    "web": "node studio/web.cjs",
+    "offline": "node studio/build.cjs NeonHK.html demo/photos.json"
   },
   "engines": {
     "node": ">=22"

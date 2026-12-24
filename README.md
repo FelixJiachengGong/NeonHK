@@ -1,32 +1,75 @@
-# NeonHK · On-device AI colour grading
+# NeonHK · 港风智能调色
 
-**用浏览器在本机为街景和风景调出老香港的光色。** 在同一张海港照片里，建筑和招牌可以更浓，海面和天空保持克制。人物、高光、暗纹和文字边缘有额外保护。只调已有光色，保留原有倒影和构图。
+[**打开在线体验**](https://neonhk.wintry-rain-3871.chatgpt.site)　·　[如何运行](#从源码运行)　·　[评测报告](docs/RESULTS.md)　·　[English](#english)
 
-本项目用预训练的 [DeepLab MobileNetV2](https://github.com/tensorflow/tfjs-models/blob/master/deeplab/README.md) 估计区域，用可解释的规则决定墨绿暗部、暖红灯光和金黄高光的力度。浏览器、命令行和项目技能共用调色引擎。无需大模型 API、账号、服务器或相册权限。
+把霓虹的暖红留给招牌，把墨绿留给夜色。NeonHK 在浏览器里区分建筑、行人和山海，为同一张照片的不同区域分配调色力度。无需账号或 API 密钥，你选择的照片留在自己的设备上。
+
+[![NeonHK 在线工作台。旺角街景左边为原片，右边为自然档结果。](docs/studio.jpg)](https://neonhk.wintry-rain-3871.chatgpt.site)
+
+## 试一张照片
+
+1. 打开在线体验，拖动旺角街景中间的分界线。换到「明显」，看暖红灯牌、墨绿暗部和街边人物。
+2. 点「本地 AI」查看模型识别区域。关闭标记，换到「西贡海滩」，同一档位会减少天空和海面的偏色。
+3. 选择自己的 JPG、PNG 或 WebP 静态照片，保存 PNG。两档都从原片计算，切换不会叠加。导出保留完整构图，大图等比缩小至约 340 万像素，长边最多 5000 像素。
+
+## AI 如何参与调色
+
+![模型识别区域。黄色表示灯牌、粉色表示人物、紫色表示建筑。](docs/regions.jpg)
+
+[DeepLab MobileNetV2](https://www.kaggle.com/models/tensorflow/deeplab/TfJs/ade20k/1) 通过 TensorFlow.js 和 WebAssembly 在浏览器的 Worker 中运行。模型估计区域，颜色规则决定力度。预测含糊时减少干预，肤色、亮字、灰白面与暗纹还有额外保护。保留原有倒影和场景内容，不生成新物体。
+
+- [区域识别](src/vision.js) 将原图等比映射到模型输入，用前两类得分差衡量判断是否明确。
+- [局部调色](src/finish.js) 平滑区域权重，对原片中已有的光色调整力度。识别标记只在预览显示。
+- [输出校验](src/engine.js) 比较保存前后的像素。模型不可用、短边不足 128 像素或长短边比例超过 5 倍时切换至基础模式。
+
+首次访问会下载网页、公开样片和模型。选择本地照片无需上传，线上版仍可能读取静态程序资源。完全断网使用请构建单文件版。
+
+## 验证范围
+
+| 检查 | 结果 |
+| --- | --- |
+| 120 张 Stanford Background Dataset 外部照片 | 七类语义分割平均 IoU 为 65.6% |
+| 26 张开发照片与 120 张外部照片 | 两档共 292 次 PNG 回读，像素一致 |
+| 独立源码包 | 34 项自动化测试 |
+
+山体识别较弱，重度偏色与低照度仍可能影响成片。分割指标反映与人工标注的重叠程度，不能衡量审美偏好。详见[逐类指标、测试方法和限制](docs/RESULTS.md)。
 
 ## 从源码运行
 
-使用 Node.js 22 以上版本。首次安装从 npm 和模型发布方下载依赖，按锁文件与 SHA-256 校验模型。运行时不需要联网。
+使用 Node.js 22 或更高版本。安装依赖和下载模型需要联网。模型来自 TensorFlow，按[固定摘要](models/manifest.json)校验。
 
 ```sh
 npm ci --ignore-scripts
 npm run model
 npm test
-npm run studio -- NeonHK.html
+npm run web
 ```
 
-在浏览器中打开生成的 NeonHK.html，选择或拖入静态 JPG、PNG、WebP。点「本地 AI」查看区域，拖动分界线对比原片。选择自然或明显，保存整张 PNG。换档从原片重新选择结果。比较线和识别标记不会写入成片。构建器只写新文件。
-
-命令行也可使用相同的引擎。两档分别使用 natural 和 vivid。输入和输出请使用不同路径。
+用静态服务器提供生成的 dist 目录，例如在项目根目录运行以下命令，打开 [localhost](http://127.0.0.1:8080/)。
 
 ```sh
-npm run grade -- photo.jpg --style vivid --output result.png
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-返回的 vision 字段表示处理路径，deeplab 代表模型已运行，local 代表光色规则。项目内的技能见 [.agents/skills/neonhk](.agents/skills/neonhk/SKILL.md)。源码包不含照片、模型权重、个人资料或历史审核页。模型来源与校验值见 [manifest](models/manifest.json)。第三方模型、软件及评测数据各自遵循其来源条款。
+也可以用下面任一入口。构建与导出使用新的目标路径，以免覆盖已有文件。
 
-## 设计与验证
+| 使用方式 | 命令 |
+| --- | --- |
+| 带三张样片的单文件离线版 | `npm run offline` |
+| 无样片离线版 | `npm run studio -- MyStudio.html` |
+| 命令行调色 | `npm run grade -- photo.jpg --style vivid --output result.png` |
+| 项目内的 Codex Skill | [neonhk 使用说明](.agents/skills/neonhk/SKILL.md) |
 
-- src/vision.js 负责等比预处理和分区，src/finish.js 将区域判断与局部保护合并。studio/worker.js 把推理移出界面线程。
-- 人的决策包括风格定位、城市与风景的力度差异、取消人工反光、原片保护和两档交互。开发采用 AI 辅助编程、样片盲选和自动回归。未自行训练分割模型。
-- 146 张照片、292 次输出回读。120 张外部照片的七类分割平均 IoU 为 65.6%，山体较弱。详见[评测方法、原始指标和已知局限](docs/RESULTS.md)。
+## English
+
+[Try NeonHK in your browser](https://neonhk.wintry-rain-3871.chatgpt.site). A Hong Kong–inspired photo editor that runs DeepLab MobileNetV2 locally. It gives signs and buildings a stronger grade while keeping skin, skies and water more restrained. Compare the original, inspect the segmentation overlay and export a PNG. The online editor downloads static assets. Your selected photo stays on your device.
+
+To build the standalone editor with three demo photos, run `npm ci --ignore-scripts`, `npm run model` and `npm run offline` with Node.js 22+. Open NeonHK.html in a modern browser.
+
+## 样片与署名
+
+网页样片来自 Wikimedia Commons。缩放、缩略图裁切、截图中的调色和识别标记沿用相应图片许可。第三方软件、模型与图片各自适用其来源条款，详见[第三方声明](THIRD_PARTY.txt)。
+
+- [Mong Kok Neon Signs Night](https://commons.wikimedia.org/wiki/File%3AMong_Kok_Neon_Signs_Night_%2848127904386%29.jpg) · Benh LIEU SONG · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
+- [Vendor at Shilin Night Market](https://commons.wikimedia.org/wiki/File%3AVendor_at_Shilin_Night_Market_-_Taipei_-_Taiwan_%2840913287833%29.jpg) · Adam Jones · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
+- [Tai Long Wan, Sai Kung](https://commons.wikimedia.org/wiki/File:Tai_Long_Wan%2C_Sai_Kung_%285780245501%29.jpg) · Thomas Brown · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)

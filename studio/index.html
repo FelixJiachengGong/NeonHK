@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>NeonHK · 港风调色</title>
+<title>NeonHK · 本地 AI 港风调色</title>
+<meta name="description" content="在浏览器里为你的照片调出老香港的墨绿夜色与暖红霓虹。自动识别建筑、人物与山海，照片无需上传。">
+<meta name="theme-color" content="#0e1012">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='9' fill='%230e1012'/%3E%3Cpath fill='none' stroke='%23ff715a' stroke-width='4' d='M5 31l8-20h6l4 22h7l8-20M13 33l5-13m9 4 5-13'/%3E%3C/svg%3E">
 <style>/* STYLE */</style>
 </head>
 <body>
@@ -25,7 +29,7 @@
 <header><div class="wrap">
  <h1><svg class="mark" viewBox="0 0 38 34" aria-hidden="true"><path d="M2 26 10 6h7l4 22h7l8-20M10 28l5-13m9 4 5-13"/></svg><b>NEON<span>HK</span></b><small>AI 港风调色</small></h1>
  <div class="right"><span class="privacy"><svg><use href="#lock"/></svg>照片仅在本机处理</span>
- <button id="info" aria-label="使用说明与样片来源"><svg><use href="#help"/></svg><span>使用说明</span></button></div>
+ <!-- source --><button id="info" aria-label="使用说明与样片来源"><svg><use href="#help"/></svg><span>使用说明</span></button></div>
 </div></header>
 <noscript>请在启用 JavaScript 的浏览器中打开本地文件。照片在本机调色。</noscript>
 <main class="wrap">
@@ -38,7 +42,7 @@
     <div id="divider" role="slider" tabindex="0" aria-label="原片显示比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><i><svg><use href="#arrows"/></svg></i></div>
    </div>
    <button id="empty"><svg><use href="#image"/></svg><strong>选择或拖入照片</strong><span>JPG · PNG · WebP</span></button>
-   <div id="busy" hidden role="status"><i></i>正在本机分析画面…</div>
+   <div id="busy" hidden role="status"><i></i><span id="progress">正在本机分析画面…</span></div>
   </div>
   <div class="under">
    <div class="meta"><span id="demo" hidden>示例</span><strong id="name">尚未选择照片</strong>
@@ -88,7 +92,7 @@
  <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 DeepLab 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
  <h3>对比与放大</h3><p>左右拖动圆形手柄或用方向键移动分界线。点「调色后」看全图。点放大镜后拖动查看细节，再点一次返回。</p>
  <h3>本机保存</h3><p>照片只在当前页面内处理。保存时导出完整画面的 PNG，不包含分界线、标记和原始定位信息。大图会等比缩小至约 340 万像素，最长边 5000 像素。保存按钮上方显示实际尺寸。</p>
- <h3>本地 AI</h3><p>NeonHK 1.0 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型只参与区域判断，照片不会用于训练。</p><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
+ <h3>本地 AI</h3><p>NeonHK 1.0 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型只参与区域判断，照片不会用于训练。</p><!-- attribution --><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
 </dialog>
 <script id="worker" type="text/plain">/* WORKER */</script>
 <script id="core">/* CORE */</script>

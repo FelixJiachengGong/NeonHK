@@ -34,6 +34,8 @@ function notice(text,error=false,url=null,name=''){
 const names={architecture:'建筑',sign:'灯牌',person:'人物',sky:'天空',water:'水面',land:'山林草木',surface:'地面',vehicle:'车辆'}
 function state(){
   ui('busy').hidden=!loading
+  ui('progress').textContent=!frame&&ui('worker').dataset.path?'正在加载本地调色引擎…':'正在本机分析画面…'
+  if(!loading)stage.style.backgroundImage=''
   ui('empty').hidden=Boolean(frame)||loading
   ui('save').disabled=!frame||loading||saving
   ui('save').querySelector('span').textContent=saving?'正在核对全图…':'保存调色照片'
@@ -86,14 +88,15 @@ function compute(input,w,h){
     return {input,w,h,vision:f.vision,regions:f.regions,mask:null,choices:f.choices.map(({title,pixels,id,balance})=>({title,pixels,id,balance}))}
   }
   if(!globalThis.Worker)return local()
-  const workerScript=ui('core').textContent+'\n;'+ui('worker').textContent
-  const url=URL.createObjectURL(new Blob([workerScript],{type:'text/javascript'}))
+  const path=ui('worker').dataset.path
+  const workerScript=path?'':ui('core').textContent+'\n;'+ui('worker').textContent
+  const url=path||URL.createObjectURL(new Blob([workerScript],{type:'text/javascript'}))
   return new Promise((resolve,reject)=>{
     let worker,timer
     function stop(){
       clearTimeout(timer)
       worker?.terminate()
-      URL.revokeObjectURL(url)
+      if(!path)URL.revokeObjectURL(url)
       cancel=null
     }
     function fallback(){
@@ -106,7 +109,7 @@ function compute(input,w,h){
       worker.onmessage=e=>{stop();resolve(e.data)}
       worker.onerror=e=>{e.preventDefault();fallback()}
       // Keep a local copy for browsers that asynchronously deny blob workers.
-      timer=setTimeout(fallback,25000)
+      timer=setTimeout(fallback,path?60000:25000)
       worker.postMessage({input,w,h})
     }catch{fallback()}
   })
@@ -176,6 +179,7 @@ async function loadPhoto(file,sample){
     if(id!==serial)return
     const {w,h,reduced}=engine.size(img.naturalWidth,img.naturalHeight)
     const input=read(img,w,h)
+    if(!frame&&sample)stage.style.backgroundImage='url("'+sample.thumb+'")'
     img.removeAttribute('src')
     await pause()
     if(id!==serial)return

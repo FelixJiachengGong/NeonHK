@@ -11,3 +11,9 @@ models/deeplab/
 *.bundle
 .DS_Store
 .env*
+!demo/mong-kok.jpg
+!demo/night-market.jpg
+!demo/sai-kung.jpg
+!docs/studio.jpg
+!docs/regions.jpg
+dist/

@@ -1,0 +1,35 @@
+[
+  {
+    "title": "旺角霓虹",
+    "photo": "mong-kok.jpg",
+    "credit": {
+      "title": "Mong Kok Neon Signs Night (48127904386)",
+      "author": "Benh LIEU SONG",
+      "source": "https://commons.wikimedia.org/wiki/File%3AMong_Kok_Neon_Signs_Night_%2848127904386%29.jpg",
+      "license": "CC BY-SA 2.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  },
+  {
+    "title": "夜市人像",
+    "photo": "night-market.jpg",
+    "credit": {
+      "title": "Vendor at Shilin Night Market - Taipei - Taiwan (40913287833)",
+      "author": "Adam Jones",
+      "source": "https://commons.wikimedia.org/wiki/File%3AVendor_at_Shilin_Night_Market_-_Taipei_-_Taiwan_%2840913287833%29.jpg",
+      "license": "CC BY-SA 2.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  },
+  {
+    "title": "西贡海滩",
+    "photo": "sai-kung.jpg",
+    "credit": {
+      "title": "Tai Long Wan, Sai Kung (5780245501).jpg",
+      "author": "Thomas Brown",
+      "source": "https://commons.wikimedia.org/wiki/File:Tai_Long_Wan%2C_Sai_Kung_%285780245501%29.jpg",
+      "license": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0/"
+    }
+  }
+]
