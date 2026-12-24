@@ -173,6 +173,16 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
 @media(max-width:600px){.repo{font-size:13px}.right{gap:7px}.views button{font-size:12px}}
 @media(max-width:445px){.privacy{font-size:0;gap:0}.privacy:after{content:'本机处理';font-size:12px;margin-left:4px}#analysis{font-size:13px}}
 @media(max-width:360px){.privacy{display:none}}
+
+#adapt{display:block;float:none;margin:8px 0 0;font-size:14px;line-height:1.55;color:#c6d1ce}
+#basic{padding:8px 16px;background:#292e33;border:1px solid #64696d;font-size:14px}
+#analysis{font-size:13px}
+#legend button{font-size:14px;gap:6px;padding:6px 10px;border-radius:20px;color:#d4d9df;border:1px solid #43484c}
+#legend button[aria-pressed=true]{background:#f3f3ef;color:#15181c;border-color:transparent}
+#legend{gap:7px}
+#hint{margin:14px 0 0;color:var(--ink);font-size:15px}
+#regions p:last-child{font-size:13px}
+@media(max-width:600px){#regions{padding:16px}#legend button{font-size:13px;padding:5px 8px}#overlay{max-height:46svh}}
 </style>
 </head>
 <body>
@@ -206,7 +216,7 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
     <div id="divider" role="slider" tabindex="0" aria-label="原片显示比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><i><svg><use href="#arrows"/></svg></i></div>
    </div>
    <button id="empty"><svg><use href="#image"/></svg><strong>选择或拖入照片</strong><span>JPG · PNG · WebP</span></button>
-   <div id="busy" hidden role="status"><i></i><span id="progress">正在本机分析画面…</span></div>
+   <div id="busy" hidden role="status"><i></i><span id="progress">正在本机分析画面…</span><button id="basic" hidden>先用基础调色</button></div>
   </div>
   <div class="under">
    <div class="meta"><span id="demo" hidden>示例</span><strong id="name">尚未选择照片</strong>
@@ -234,7 +244,7 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
    </div>
    <p id="desc">轻调冷暖，保留原有光色。</p>
    <button id="analysis" hidden title="查看 AI 识别区域" aria-haspopup="dialog"></button>
-   <span id="adapt" hidden><svg><use href="#auto"/></svg><span></span></span>
+   <p id="adapt" hidden></p>
   </section>
   <section class="export">
    <div class="size"><span>PNG</span><span id="size">完整画面</span></div>
@@ -247,8 +257,8 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
 <dialog id="regions" aria-labelledby="regionTitle">
  <div class="dhead"><h2 id="regionTitle">AI 识别区域</h2><button id="closeRegions" class="icon" aria-label="关闭识别图"><svg><use href="#close"/></svg></button></div>
  <canvas id="overlay" aria-label="原片和估计的主要区域"></canvas>
- <div id="legend"></div>
- <p>彩色标记显示模型较有把握的区域。树影、远景和霓虹可能被误认。分区只影响调色力度，标记不会出现在成片中。</p>
+ <div id="legend" role="group" aria-label="单独查看类别"></div><p id="hint" aria-live="polite"></p>
+ <p>仅标出较有把握的区域。树影、远景和霓虹可能被误认。</p>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="dhead"><h2 id="guideTitle">使用说明</h2><button class="icon" aria-label="关闭说明" id="exit"><svg><use href="#close"/></svg></button></div>
@@ -256,9 +266,9 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
  <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 DeepLab 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
  <h3>对比与放大</h3><p>左右拖动圆形手柄或用方向键移动分界线。点「调色后」看全图。点放大镜后拖动查看细节，再点一次返回。</p>
  <h3>本机保存</h3><p>照片只在当前页面内处理。保存时导出完整画面的 PNG，不包含分界线、标记和原始定位信息。大图会等比缩小至约 340 万像素，最长边 5000 像素。保存按钮上方显示实际尺寸。</p>
- <h3>本地 AI</h3><p>NeonHK 1.0 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型只参与区域判断，照片不会用于训练。</p><p><a href="THIRD_PARTY.txt" target="_blank" rel="noreferrer">第三方软件与样片许可</a></p><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
+ <h3>本地 AI</h3><p>NeonHK 1.1 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型对原图和镜像各判断一次，再对齐边界。照片不会用于训练。</p><p><a href="THIRD_PARTY.txt" target="_blank" rel="noreferrer">第三方软件与样片许可</a></p><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
 </dialog>
-<script id="worker" data-path="engine-cd6cc2e81ff8.js" type="text/plain"></script>
+<script id="worker" data-path="engine-df4728254bc0.js" type="text/plain"></script>
 <script id="core">globalThis.NeonProfile={"id":"B2.1","revision":"0.2.1","label":"墨绿夜色 · 暖红霓虹","mode":"color-only","scope":"sRGB8","adaptation":{"medianRange":[31,80],"midtoneDepth":[4.5,16.5],"highlightStart":172,"highlightLimit":245},"palette":{"greenShadow":14,"goldLight":28,"redNeon":1.11},"constraints":{"allowSyntheticContent":false,"preserveGeometry":true,"preserveAlpha":true,"allowSpatialOperations":true},"extends":"b2"}
 ;
 /* NeonHK. Shared sRGB pixel kernel. No file, network, or canvas access here. */
@@ -1194,31 +1204,99 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
     const scale=512/Math.max(w-1,h-1)
     const dx=(512-(w-1)*scale)/2,dy=(512-(h-1)*scale)/2
     const image=new Int32Array(size*size*3).fill(128)
+    // Average four subpixels when reducing a large source. Bilinear
+    // sampling also keeps thin features stable on small images.
+    const step=Math.max(0,.25/scale-.125)
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-      const u=Math.round((x-dx)/scale),v=Math.round((y-dy)/scale)
-      if(u<0||v<0||u>=w||v>=h)continue
-      const k=4*(v*w+u),i=3*(y*size+x)
-      if(input[k+3]!==255)continue
-      image[i]=input[k];image[i+1]=input[k+1];image[i+2]=input[k+2]
-    }
-    return tf.tidy(()=>{
-      const tensor=tf.tensor4d(image,[1,size,size,3],'int32')
-      const logits=model.execute(tensor,'logits/semantic/BiasAdd')
-      if(logits.shape.join()!=='1,129,129,151')throw Error('Unexpected segmentation shape')
-      const data=logits.dataSync(),labels=new Uint8Array(side*side),scores=new Uint8Array(side*side)
-      for(let i=0;i<labels.length;i++){
-        let a=-Infinity,b=-Infinity,label=0
-        for(let c=0;c<151;c++){
-          const value=data[i*151+c]
-          if(value>a){b=a;a=value;label=c}
-          else if(value>b)b=value
+      const u=(x-dx)/scale,v=(y-dy)/scale
+      if(u<-.5||v<-.5||u>w-.5||v>h-.5)continue
+      const i=3*(y*size+x)
+      let r=0,g=0,b=0
+      const n=step>0?4:1
+      for(let j=0;j<n;j++){
+        const px=Math.min(w-1,Math.max(0,u+((j&1)?step:-step)))
+        const py=Math.min(h-1,Math.max(0,v+((j&2)?step:-step)))
+        const x0=Math.floor(px),y0=Math.floor(py),fx=px-x0,fy=py-y0
+        for(let q=0;q<4;q++){
+          const k=4*((y0+(q>>1))*w+x0+(q&1))
+          const a=((q&1)?fx:1-fx)*((q&2)?fy:1-fy)
+          if(!a)continue
+          if(input[k+3]!==255){r+=128*a;g+=128*a;b+=128*a;continue}
+          r+=a*input[k];g+=a*input[k+1];b+=a*input[k+2]
         }
-        labels[i]=label
-        // Margin is a heuristic, not a calibrated probability.
-        scores[i]=Math.round(255*Math.min(1,Math.max(0,(a-b-.3)/2.2)))
       }
-      return {side,labels,scores,dx:dx/4,dy:dy/4,scale:scale/4}
-    })
+      image[i]=Math.round(r/n);image[i+1]=Math.round(g/n);image[i+2]=Math.round(b/n)
+    }
+    function predict(){
+      return tf.tidy(()=>{
+        const tensor=tf.tensor4d(image,[1,size,size,3],'int32')
+        const logits=model.execute(tensor,'logits/semantic/BiasAdd')
+        if(logits.shape.join()!=='1,129,129,151')throw Error('Unexpected segmentation shape')
+        return logits.dataSync().slice()
+      })
+    }
+    const front=predict()
+    for(let y=0;y<size;y++)for(let x=0;x<(size>>1);x++){
+      const a=3*(y*size+x),b=3*(y*size+size-1-x)
+      for(let j=0;j<3;j++){
+        const value=image[a+j];image[a+j]=image[b+j];image[b+j]=value
+      }
+    }
+    const mirror=predict()
+    const labels=new Uint8Array(side*side),scores=new Uint8Array(side*side)
+    for(let i=0;i<labels.length;i++){
+      const j=i+side-1-2*(i%side)
+      let first=-Infinity,second=-Infinity,label=0
+      for(let c=0;c<151;c++){
+        const value=(front[i*151+c]+mirror[j*151+c])/2
+        if(value>first){second=first;first=value;label=c}
+        else if(value>second)second=value
+      }
+      labels[i]=label
+      scores[i]=Math.round(255*Math.min(1,Math.max(0,(first-second-.3)/2.2)))
+    }
+    return {side,labels,scores,dx:dx/4,dy:dy/4,scale:scale/4}
+  }
+  // Upsample labels with the ORIGINAL image as a guide. Adjacent predictions
+  // vote more if they match this pixel's colour. No RGB is written back.
+  function refine(mask,input,w,h){
+    const {side,dx,dy,scale}=mask,n=side*2-1
+    const labels=new Uint8Array(n*n),scores=new Uint8Array(n*n)
+    const rgb=new Uint8Array(n*n*3)
+    const left=Math.ceil(dx*2),top=Math.ceil(dy*2)
+    for(let y=top;y<n-top;y++)for(let x=left;x<n-left;x++){
+      const i=(y*n+x)*3
+      const k=4*(Math.round((y/2-dy)/scale)*w+Math.round((x/2-dx)/scale))
+      if(input[k+3]!==255){rgb[i]=rgb[i+1]=rgb[i+2]=128;continue}
+      rgb[i]=input[k];rgb[i+1]=input[k+1];rgb[i+2]=input[k+2]
+    }
+    const weights=new Float32Array(151),conf=new Float32Array(151)
+    const used=new Uint8Array(25)
+    for(let y=top;y<n-top;y++)for(let x=left;x<n-left;x++){
+      const p=y*n+x,i=p*3
+      let count=0,total=0
+      for(let v=Math.ceil(Math.max(top,y-4)/2);v<=Math.min(n-1-top,y+4)/2;v++){
+        for(let u=Math.ceil(Math.max(left,x-4)/2);u<=Math.min(n-1-left,x+4)/2;u++){
+          const k=v*side+u,j=6*(v*n+u),id=mask.labels[k]
+          const colour=(rgb[i]-rgb[j])**2+(rgb[i+1]-rgb[j+1])**2+(rgb[i+2]-rgb[j+2])**2
+          const space=(x-2*u)**2+(y-2*v)**2
+          const weight=(.28+.72*mask.scores[k]/255)/((1+space*.3)**2*(1+colour/2400))
+          if(!weights[id])used[count++]=id
+          weights[id]+=weight
+          conf[id]+=mask.scores[k]*weight
+          total+=weight
+        }
+      }
+      let best=0,id=0,q=0
+      for(let u=0;u<count;u++){
+        const key=used[u]
+        if(weights[key]>best){best=weights[key];id=key;q=conf[key]}
+        weights[key]=0;conf[key]=0
+      }
+      labels[p]=id
+      scores[p]=Math.min(255,Math.round(q/total))
+    }
+    return {side:n,dx:dx*2,dy:dy*2,scale:scale*2,labels,scores}
   }
   async function init(tf,graph,weightData){
     tf.env().set('WASM_HAS_MULTITHREAD_SUPPORT',false)
@@ -1226,10 +1304,10 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
     await tf.ready()
     const model=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:graph.modelTopology,
       weightSpecs:graph.weightsManifest[0].weights,weightData}))
-    return (input,w,h)=>infer(tf,model,input,w,h)
+    return (input,w,h)=>refine(infer(tf,model,input,w,h),input,w,h)
   }
   function eligible(w,h){return Math.min(w,h)>=128&&Math.max(w,h)<=Math.min(w,h)*5}
-  return {init,eligible}
+  return {init,eligible,refine}
 })
 
 ;
@@ -1330,7 +1408,8 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
 const pause=()=>new Promise(resolve=>setTimeout(resolve,0))
 let frame=null,style='natural',split=true,percent=42,zoom=false,cx=.5,cy=.5
 let serial=0,revision=0,loading=false,saving=false,cancel=null,receipt=null,timeout=null
-const tags={urban:'局部加深',landscape:'自动减淡',mixed:'分区调色',daylight:'日间收色'}
+const tags={urban:'建筑和招牌会多加一点颜色。',landscape:'天空和山海少加滤镜色，保留原色。',mixed:'建筑颜色稍浓，天空和植被更自然。',daylight:'白天少加滤镜色，保留白墙和灰面的原色。'}
+const effects={architecture:'建筑和窗格的色彩略浓，亮边会受到保护。',sign:'突出招牌和灯具的颜色，保护亮字边缘。',person:'减轻人物区域的调色，保留自然肤色。',sky:'天空少加滤镜色，保留云层的色调。',water:'水面少加滤镜色，避免蓝色偏青。',land:'山林和草木少加滤镜色，尽量保留原色。',surface:'地面的调色更轻，保留已有倒影。',vehicle:'车辆略微增强原色，保护车灯高光。'}
 function dismiss(){
   clearTimeout(timeout)
   ui('notice').hidden=true
@@ -1352,10 +1431,10 @@ function notice(text,error=false,url=null,name=''){
   box.hidden=false
   timeout=setTimeout(dismiss,error?8000:6500)
 }
-const names={architecture:'建筑',sign:'灯牌',person:'人物',sky:'天空',water:'水面',land:'山林草木',surface:'地面',vehicle:'车辆'}
+const names={architecture:'建筑',sign:'灯牌与灯具',person:'人物',sky:'天空',water:'水面',land:'山林草木',surface:'地面',vehicle:'车辆'}
 function state(){
   ui('busy').hidden=!loading
-  ui('progress').textContent=!frame&&ui('worker').dataset.path?'正在加载本地调色引擎…':'正在本机分析画面…'
+  ui('progress').textContent=!idleWorker&&ui('worker').dataset.path?'正在加载本地调色引擎…':'正在本机分析画面…'
   if(!loading)stage.style.backgroundImage=''
   ui('empty').hidden=Boolean(frame)||loading
   ui('save').disabled=!frame||loading||saving
@@ -1374,9 +1453,16 @@ function state(){
   ui('analysis').disabled=!frame?.mask||loading
   ui('analysis').textContent=frame?.vision==='deeplab'
     ?'本地 AI · '+(frame.regions.map(k=>names[k]).join('、')||'已分析画面'):'本地调色 · 基础模式'
-  const tag=tags[frame?.output.balance]
+  const tag=frame?.mask
+    ?(frame.regions.includes('sign')?'突出灯牌颜色，保留发光文字的细节。'
+      :frame.regions.includes('architecture')?'增强建筑色彩，保留高光细节。'
+      :frame.regions.includes('water')?'减轻水面的色偏，保留原有水色。'
+      :frame.regions.includes('land')?'减轻滤镜对山林和草木的影响。'
+      :frame.regions.includes('person')?'减轻人物区域的调色，保留自然肤色。'
+      :frame.regions.includes('sky')?'天空少加滤镜色，保留云层的色调。':tags[frame.output.balance])
+    :tags[frame?.output.balance]
   ui('adapt').hidden=!tag
-  ui('adapt').lastElementChild.textContent=tag||''
+  ui('adapt').textContent=tag?'自动调整 · '+tag:''
   pressed(ui('split'),split);pressed(ui('single'),!split);pressed(ui('zoom'),zoom)
   ui('zoom').title=zoom?'返回全图':'放大细节'
   ui('zoom').setAttribute('aria-label',ui('zoom').title)
@@ -1401,36 +1487,65 @@ async function decode(src){
   await img.decode()
   return img
 }
-// Reuse the exact same source in the worker and fallback. Transfer only the
-// three full-resolution views. The analysis buffers die with the worker.
+// Keep a single idle engine for the next photo. Cancel actively running
+// work on replacement so an older selection can never overwrite a new one.
+let idleWorker=null,evict
+function releaseWorker(){
+  clearTimeout(evict)
+  idleWorker?.terminate()
+  idleWorker=null
+}
 function compute(input,w,h){
   function local(){
     const f=engine.prepare(input,w,h)
     return {input,w,h,vision:f.vision,regions:f.regions,mask:null,choices:f.choices.map(({title,pixels,id,balance})=>({title,pixels,id,balance}))}
   }
-  if(!globalThis.Worker)return local()
+  if(!globalThis.Worker||!NeonVision.eligible(w,h))return local()
   const path=ui('worker').dataset.path
-  const workerScript=path?'':ui('core').textContent+'\n;'+ui('worker').textContent
-  const url=path||URL.createObjectURL(new Blob([workerScript],{type:'text/javascript'}))
   return new Promise((resolve,reject)=>{
-    let worker,timer
-    function stop(){
+    let worker,timer,prompt,url,done=false
+    function stop(reuse=false){
+      done=true
       clearTimeout(timer)
-      worker?.terminate()
-      if(!path)URL.revokeObjectURL(url)
+      clearTimeout(prompt)
+      ui('basic').hidden=true
+      ui('basic').onclick=null
+      if(worker){
+        worker.onmessage=worker.onerror=null
+        if(reuse){
+          idleWorker=worker
+          evict=setTimeout(releaseWorker,120000)
+        }else worker.terminate()
+      }
+      if(url)URL.revokeObjectURL(url)
       cancel=null
     }
     function fallback(){
+      if(done)return
       stop()
       try{resolve(local())}catch(e){reject(e)}
     }
     try{
-      worker=new Worker(url)
+      clearTimeout(evict)
+      worker=idleWorker
+      idleWorker=null
+      if(!worker){
+        if(!path){
+          const script=ui('core').textContent+'\n;'+ui('worker').textContent
+          url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+        }
+        worker=new Worker(path||url)
+      }
       cancel=()=>{stop();resolve(null)}
-      worker.onmessage=e=>{stop();resolve(e.data)}
+      worker.onmessage=e=>{
+        if(done)return
+        if(e.data.started){ui('progress').textContent='正在本机识别画面…';return}
+        stop(e.data.vision==='deeplab')
+        resolve(e.data)
+      }
       worker.onerror=e=>{e.preventDefault();fallback()}
-      // Keep a local copy for browsers that asynchronously deny blob workers.
-      timer=setTimeout(fallback,path?60000:25000)
+      prompt=setTimeout(()=>{ui('basic').hidden=false;ui('basic').onclick=fallback},8500)
+      timer=setTimeout(fallback,path?90000:35000)
       worker.postMessage({input,w,h})
     }catch{fallback()}
   })
@@ -1481,6 +1596,7 @@ function begin(){
   return serial
 }
 function clearPhoto(){
+  releaseWorker()
   begin()
   frame=null;loading=false;zoom=false;split=true;percent=42
   photo.hidden=true
@@ -1631,36 +1747,55 @@ if(examples.length)loadPhoto(null,examples[0])
 else clearPhoto()
 const hues={person:'#fa6784',architecture:'#ba8afa',sign:'#ffd24b',land:'#73ee87',sky:'#639eff',water:'#23f1e5',surface:'#ff9855',vehicle:'#dce971'}
 ui('closeRegions').onclick=()=>ui('regions').close()
-ui('regions').onclose=()=>{ui('overlay').width=1}
+ui('regions').onclose=()=>{ui('overlay').width=1;ui('legend').replaceChildren()}
 ui('analysis').onclick=()=>{
   if(!frame?.mask||loading)return
   const {mask:m,w,h}=frame
   const shown=ui('overlay'),scale=Math.min(1,1280/Math.max(w,h))
   shown.width=Math.max(1,Math.round(w*scale));shown.height=Math.max(1,Math.round(h*scale))
   const ctx=shown.getContext('2d')
-  ctx.drawImage(before,0,0,shown.width,shown.height)
   const tiles=canvas(m.side,m.side),tc=tiles.getContext('2d')
   const legend=ui('legend')
   legend.replaceChildren()
-  const areas=Object.entries(NeonFinish.groups)
-  for(const [key,labels] of areas){
-    let total=0
-    tc.fillStyle=hues[key]
+  const areas=Object.entries(NeonFinish.groups).map(([key,ids])=>{
+    const pixels=[]
     for(let i=0;i<m.labels.length;i++){
-      if(!labels.includes(m.labels[i])||m.scores[i]<=90)continue
+      if(m.scores[i]<=90||!ids.includes(m.labels[i]))continue
       const x=i%m.side,y=Math.floor(i/m.side)
-      if(x<m.dx||y<m.dy||x>m.side-1-m.dx||y>m.side-1-m.dy)continue
-      tc.globalAlpha=.32+.36*m.scores[i]/255
-      tc.fillRect(x,y,1,1);total++
+      if(x>=m.dx&&y>=m.dy&&x<=m.side-1-m.dx&&y<=m.side-1-m.dy)pixels.push(i)
     }
-    if(total){
-      const span=document.createElement('span')
-      span.style.setProperty('--dot',hues[key])
-      span.append(document.createElement('i'),names[key])
-      legend.append(span)
+    return {key,pixels}
+  }).filter(a=>a.pixels.length>=.0025*(m.side-2*m.dx)*(m.side-2*m.dy))
+    .sort((a,b)=>b.pixels.length-a.pixels.length)
+  function paint(selected){
+    ctx.drawImage(before,0,0,shown.width,shown.height)
+    tc.clearRect(0,0,m.side,m.side)
+    if(selected){
+      ctx.fillStyle='rgba(0,0,0,.46)'
+      ctx.fillRect(0,0,shown.width,shown.height)
     }
+    for(const {key,pixels} of areas){
+      if(selected&&selected!==key)continue
+      tc.fillStyle=hues[key]
+      for(const i of pixels){
+        tc.globalAlpha=(selected ? .52 : .26)+.30*m.scores[i]/255
+        tc.fillRect(i%m.side,Math.floor(i/m.side),1,1)
+      }
+    }
+    const sx=m.dx+.5-m.scale/2,sy=m.dy+.5-m.scale/2
+    ctx.drawImage(tiles,sx,sy,w*m.scale,h*m.scale,0,0,shown.width,shown.height)
+    for(const btn of legend.children)pressed(btn,btn.dataset.key===selected)
+    ui('hint').textContent=!areas.length?'这张照片没有足够明确的大片区域。':selected?effects[selected]:'点选类别可单独查看。彩色标记只用于解释，不会写入照片。'
   }
-  ctx.drawImage(tiles,m.dx,m.dy,m.side-2*m.dx,m.side-2*m.dy,0,0,shown.width,shown.height)
+  for(const key of ['',...areas.map(a=>a.key)]){
+    const b=document.createElement('button')
+    b.dataset.key=key
+    if(key){b.style.setProperty('--dot',hues[key]);b.append(document.createElement('i'))}
+    b.append(names[key]||'全部')
+    b.onclick=()=>paint(key)
+    legend.append(b)
+  }
+  paint('')
   ui('regions').showModal()
 }
 </script>
