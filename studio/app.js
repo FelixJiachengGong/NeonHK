@@ -1,0 +1,340 @@
+'use strict'
+const ui=id=>document.getElementById(id)
+const engine=globalThis.NeonEngine
+const {inspect,filename}=globalThis.NeonInput
+const stage=ui('stage'),photo=ui('photo'),divider=ui('divider')
+const before=ui('before'),after=ui('after')
+const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v))
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
+const pause=()=>new Promise(resolve=>setTimeout(resolve,0))
+let frame=null,style='natural',split=true,percent=42,zoom=false,cx=.5,cy=.5
+let serial=0,revision=0,loading=false,saving=false,cancel=null,receipt=null,timeout=null
+const tags={urban:'局部加深',landscape:'自动减淡',mixed:'分区调色',daylight:'日间收色'}
+function dismiss(){
+  clearTimeout(timeout)
+  ui('notice').hidden=true
+  ui('again').removeAttribute('href')
+  if(receipt){
+    const old=receipt
+    setTimeout(()=>URL.revokeObjectURL(old),3000)
+    receipt=null
+  }
+}
+function notice(text,error=false,url=null,name=''){
+  dismiss()
+  const box=ui('notice')
+  box.querySelector('span').textContent=text
+  box.classList.toggle('error',error)
+  const link=ui('again')
+  link.hidden=!url
+  if(url){receipt=url;link.href=url;link.download=name}
+  box.hidden=false
+  timeout=setTimeout(dismiss,error?8000:6500)
+}
+const names={architecture:'建筑',sign:'灯牌',person:'人物',sky:'天空',water:'水面',land:'山林草木',surface:'地面',vehicle:'车辆'}
+function state(){
+  ui('busy').hidden=!loading
+  ui('empty').hidden=Boolean(frame)||loading
+  ui('save').disabled=!frame||loading||saving
+  ui('save').querySelector('span').textContent=saving?'正在核对全图…':'保存调色照片'
+  for(const id of ['single','split','zoom'])ui(id).disabled=!frame||loading
+  ui('clear').hidden=!frame&&!loading
+  ui('demo').hidden=!frame?.sample
+  for(const [i,b] of [...ui('examples').children].entries())pressed(b,frame?.sample===examples[i])
+  ui('name').textContent=frame?.name||'尚未选择照片'
+  ui('name').title=frame?.name||''
+  ui('size').textContent=frame?(frame.reduced?'已缩小 · ':'')+frame.w+' × '+frame.h:'完整画面'
+  for(const key of ['natural','vivid'])pressed(ui(key),style===key)
+  ui('desc').textContent=style==='natural'?'轻调冷暖，保留原有光色。':'加深墨绿，突出暖红与金光。'
+
+  ui('analysis').hidden=!frame
+  ui('analysis').disabled=!frame?.mask||loading
+  ui('analysis').textContent=frame?.vision==='deeplab'
+    ?'本地 AI · '+(frame.regions.map(k=>names[k]).join('、')||'已分析画面'):'本地调色 · 基础模式'
+  const tag=tags[frame?.output.balance]
+  ui('adapt').hidden=!tag
+  ui('adapt').lastElementChild.textContent=tag||''
+  pressed(ui('split'),split);pressed(ui('single'),!split);pressed(ui('zoom'),zoom)
+  ui('zoom').title=zoom?'返回全图':'放大细节'
+  ui('zoom').setAttribute('aria-label',ui('zoom').title)
+  ui('zoom').firstElementChild.firstElementChild.setAttribute('href',zoom?'#zoomOut':'#zoomIn')
+}
+function canvas(w,h){
+  const c=document.createElement('canvas')
+  c.width=w;c.height=h
+  return c
+}
+function read(img,w,h){
+  const c=canvas(w,h)
+  const ctx=c.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(img,0,0,w,h)
+  const pixels=ctx.getImageData(0,0,w,h).data
+  c.width=c.height=1
+  return pixels
+}
+async function decode(src){
+  const img=new Image()
+  img.src=src
+  await img.decode()
+  return img
+}
+// Reuse the exact same source in the worker and fallback. Transfer only the
+// three full-resolution views. The analysis buffers die with the worker.
+function compute(input,w,h){
+  function local(){
+    const f=engine.prepare(input,w,h)
+    return {input,w,h,vision:f.vision,regions:f.regions,mask:null,choices:f.choices.map(({title,pixels,id,balance})=>({title,pixels,id,balance}))}
+  }
+  if(!globalThis.Worker)return local()
+  const workerScript=ui('core').textContent+'\n;'+ui('worker').textContent
+  const url=URL.createObjectURL(new Blob([workerScript],{type:'text/javascript'}))
+  return new Promise((resolve,reject)=>{
+    let worker,timer
+    function stop(){
+      clearTimeout(timer)
+      worker?.terminate()
+      URL.revokeObjectURL(url)
+      cancel=null
+    }
+    function fallback(){
+      stop()
+      try{resolve(local())}catch(e){reject(e)}
+    }
+    try{
+      worker=new Worker(url)
+      cancel=()=>{stop();resolve(null)}
+      worker.onmessage=e=>{stop();resolve(e.data)}
+      worker.onerror=e=>{e.preventDefault();fallback()}
+      // Keep a local copy for browsers that asynchronously deny blob workers.
+      timer=setTimeout(fallback,25000)
+      worker.postMessage({input,w,h})
+    }catch{fallback()}
+  })
+}
+function position(value){
+  percent=clamp(value,0,100)
+  photo.style.setProperty('--position',percent+'%')
+  divider.setAttribute('aria-valuenow',Math.round(percent))
+  divider.setAttribute('aria-valuetext','原片 '+Math.round(percent)+'%')
+  before.hidden=divider.hidden=!split
+  ui('left').hidden=!split||percent*photo.clientWidth<8500
+  ui('right').hidden=split&&(100-percent)*photo.clientWidth<9500
+}
+function layout(){
+  if(!frame)return
+  stage.style.setProperty('--fitted',stage.clientWidth*frame.h/frame.w+'px')
+  const s=Math.min(stage.clientWidth/frame.w,stage.clientHeight/frame.h)
+  const w=Math.max(1,frame.w*s),h=Math.max(1,frame.h*s)
+  photo.style.width=w+'px';photo.style.height=h+'px'
+  photo.style.left=(stage.clientWidth-w)/2+'px';photo.style.top=(stage.clientHeight-h)/2+'px'
+  position(percent)
+}
+function pan(x,y){
+  const scale=zoom?2.5:1,r=.5/scale
+  cx=clamp(x,r,1-r);cy=clamp(y,r,1-r)
+  // Pan the two canvases together under a fixed screen-space divider.
+  const transform='scale('+scale+') translate('+((.5-cx)*100)+'%,'+((.5-cy)*100)+'%)'
+  after.style.transform=before.style.transform=transform
+  photo.classList.toggle('zoomed',zoom)
+  position(percent)
+}
+function put(c,p,w,h){
+  c.width=w;c.height=h
+  c.getContext('2d').putImageData(new ImageData(p,w,h),0,0)
+}
+function choose(next){
+  style=next;revision++;dismiss()
+  if(frame){
+    frame.output=engine.select(frame,{style})
+    put(after,frame.output.pixels,frame.w,frame.h)
+  }
+  state()
+}
+function begin(){
+  if(ui('regions').open)ui('regions').close()
+  cancel?.()
+  serial++;revision++;dismiss()
+  return serial
+}
+function clearPhoto(){
+  begin()
+  frame=null;loading=false;zoom=false;split=true;percent=42
+  photo.hidden=true
+  stage.style.removeProperty('--fitted')
+  before.width=after.width=1
+  before.height=after.height=1
+  state()
+}
+async function loadPhoto(file,sample){
+  const id=begin()
+  loading=true;state()
+  let url
+  try{
+    if(file)await inspect(file)
+    if(id!==serial)return
+    const img=await decode(file?(url=URL.createObjectURL(file)):sample.src)
+    if(id!==serial)return
+    const {w,h,reduced}=engine.size(img.naturalWidth,img.naturalHeight)
+    const input=read(img,w,h)
+    img.removeAttribute('src')
+    await pause()
+    if(id!==serial)return
+    const next=await compute(input,w,h)
+    if(!next||id!==serial)return
+    frame={...next,reduced,name:file?.name||sample.title,sample}
+    zoom=false;split=true;percent=42
+    put(before,frame.input,w,h)
+    choose(style)
+    photo.hidden=false
+    layout();pan(.5,.5)
+  }catch(e){
+    if(id===serial){
+      const message=['ANIMATED','DECODE','FORMAT'].includes(e.code)?e.message:'无法打开这张照片，请检查文件或尝试较小的图片。'
+      notice(message+(frame?' 已保留上一张。':''),true)
+    }
+  }finally{
+    if(url)URL.revokeObjectURL(url)
+    if(id===serial){loading=false;state()}
+  }
+}
+// Re-read a full PNG before exposing the local download. The browser canvas
+// may quantize partially transparent colours during alpha premultiplication.
+async function png(output){
+  const {pixels,width:w,height:h}=output,c=canvas(w,h)
+  let url
+  try{
+    put(c,pixels,w,h)
+    let expected=output
+    for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255){
+      expected={width:w,height:h,pixels:c.getContext('2d').getImageData(0,0,w,h).data}
+      break
+    }
+    const blob=expected!==output&&globalThis.CompressionStream
+      ?await globalThis.NeonPNG.encode(output)
+      :await new Promise(ok=>c.toBlob(ok,'image/png'))
+    if(!blob)throw Error('PNG')
+    c.width=c.height=1
+    url=URL.createObjectURL(blob)
+    const img=await decode(url)
+    const width=img.naturalWidth,height=img.naturalHeight
+    engine.verify(expected,{width,height,pixels:read(img,width,height)})
+    return url
+  }catch(e){if(url)URL.revokeObjectURL(url);throw e}
+  finally{c.width=c.height=1}
+}
+async function save(){
+  if(!frame||loading||saving)return
+  const rev=revision,snapshot=frame.output
+  saving=true;dismiss();state()
+  try{
+    const url=await png(snapshot)
+    if(rev!==revision){URL.revokeObjectURL(url);return}
+    const name=filename(frame.name,style)
+    notice('全图已核对，已请求下载。',false,url,name)
+    ui('again').click()
+  }catch{
+    if(rev===revision)notice('保存失败，未开始下载。请重试。',true)
+  }finally{saving=false;state()}
+}
+let gesture=null
+photo.onpointerdown=e=>{
+  if(!frame||loading||e.button!==0||!e.isPrimary)return
+  const rect=photo.getBoundingClientRect()
+  const drag=split&&(!zoom||divider.contains(e.target))
+  if(!drag&&!zoom)return
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,rect,cx,cy,drag}
+  photo.setPointerCapture(e.pointerId)
+  if(drag)position(100*(e.clientX-rect.left)/rect.width)
+}
+photo.onpointermove=e=>{
+  const g=gesture
+  if(!g||e.pointerId!==g.id)return
+  if(g.drag)position(100*(e.clientX-g.rect.left)/g.rect.width)
+  else pan(g.cx-(e.clientX-g.x)/g.rect.width/2.5,g.cy-(e.clientY-g.y)/g.rect.height/2.5)
+}
+photo.onlostpointercapture=photo.onpointercancel=photo.onpointerup=()=>{gesture=null}
+divider.onkeydown=e=>{
+  const target={Home:0,End:100,ArrowLeft:percent-2,ArrowRight:percent+2}[e.key]
+  if(typeof target==='number'){position(target);e.preventDefault()}
+}
+ui('single').onclick=()=>{split=false;position(percent);state()}
+ui('split').onclick=()=>{split=true;position(percent===0||percent===100?42:percent);state()}
+ui('zoom').onclick=()=>{zoom=!zoom;pan(.5,.5);state()}
+ui('save').onclick=save
+ui('clear').onclick=clearPhoto
+ui('natural').onclick=()=>choose('natural')
+ui('vivid').onclick=()=>choose('vivid')
+ui('info').onclick=()=>ui('guide').showModal()
+ui('exit').onclick=()=>ui('guide').close()
+ui('notice').querySelector('button').onclick=dismiss
+ui('empty').onclick=ui('open').onclick=()=>ui('file').click()
+ui('file').onchange=()=>{
+  const f=ui('file').files[0]
+  ui('file').value=''
+  if(f)loadPhoto(f)
+}
+window.addEventListener('resize',layout)
+window.addEventListener('dragover',e=>{
+  e.preventDefault()
+  if(e.dataTransfer.types.includes('Files'))ui('drag').hidden=false
+})
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)ui('drag').hidden=true})
+window.addEventListener('drop',e=>{
+  e.preventDefault();ui('drag').hidden=true
+  if(e.dataTransfer.files.length===1)loadPhoto(e.dataTransfer.files[0])
+  else notice('请一次拖入一张本机照片。',true)
+})
+function link(text,href){
+  const a=document.createElement('a')
+  a.textContent=text;a.href=href;a.target='_blank';a.rel='noopener noreferrer'
+  return a
+}
+for(const sample of examples){
+  const b=document.createElement('button'),img=new Image()
+  img.src=sample.thumb;img.alt='';img.draggable=false
+  b.innerHTML='<svg aria-hidden="true"><use href="#tick"/></svg>'
+  b.prepend(img);b.append(sample.title)
+  b.onclick=()=>loadPhoto(null,sample)
+  ui('examples').append(b)
+  const p=document.createElement('p'),c=sample.credit
+  p.append(link(sample.title,c.source),' · '+c.author+' · ',link(c.license,c.terms))
+  p.firstChild.title=c.title
+  ui('credits').append(p)
+}
+ui('samples').hidden=ui('credits').hidden=!examples.length
+if(examples.length)loadPhoto(null,examples[0])
+else clearPhoto()
+const hues={person:'#fa6784',architecture:'#ba8afa',sign:'#ffd24b',land:'#73ee87',sky:'#639eff',water:'#23f1e5',surface:'#ff9855',vehicle:'#dce971'}
+ui('closeRegions').onclick=()=>ui('regions').close()
+ui('regions').onclose=()=>{ui('overlay').width=1}
+ui('analysis').onclick=()=>{
+  if(!frame?.mask||loading)return
+  const {mask:m,w,h}=frame
+  const shown=ui('overlay'),scale=Math.min(1,1280/Math.max(w,h))
+  shown.width=Math.max(1,Math.round(w*scale));shown.height=Math.max(1,Math.round(h*scale))
+  const ctx=shown.getContext('2d')
+  ctx.drawImage(before,0,0,shown.width,shown.height)
+  const tiles=canvas(m.side,m.side),tc=tiles.getContext('2d')
+  const legend=ui('legend')
+  legend.replaceChildren()
+  const areas=Object.entries(NeonFinish.groups)
+  for(const [key,labels] of areas){
+    let total=0
+    tc.fillStyle=hues[key]
+    for(let i=0;i<m.labels.length;i++){
+      if(!labels.includes(m.labels[i])||m.scores[i]<=90)continue
+      const x=i%m.side,y=Math.floor(i/m.side)
+      if(x<m.dx||y<m.dy||x>m.side-1-m.dx||y>m.side-1-m.dy)continue
+      tc.globalAlpha=.32+.36*m.scores[i]/255
+      tc.fillRect(x,y,1,1);total++
+    }
+    if(total){
+      const span=document.createElement('span')
+      span.style.setProperty('--dot',hues[key])
+      span.append(document.createElement('i'),names[key])
+      legend.append(span)
+    }
+  }
+  ctx.drawImage(tiles,m.dx,m.dy,m.side-2*m.dx,m.side-2*m.dy,0,0,shown.width,shown.height)
+  ui('regions').showModal()
+}

@@ -1,0 +1,9 @@
+{
+  "id":"B2.1",
+  "revision":"0.2.1",
+  "label":"墨绿夜色 · 暖红霓虹",
+  "extends":"b2",
+  "palette":{"greenShadow":14,"goldLight":28,"redNeon":1.11},
+  "mode":"color-only",
+  "constraints":{"allowSyntheticContent":false,"preserveGeometry":true,"preserveAlpha":true,"allowSpatialOperations":true}
+}

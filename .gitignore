@@ -1,0 +1,13 @@
+node_modules/
+models/deeplab/
+*.html
+!studio/index.html
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.zip
+*.bundle
+.DS_Store
+.env*

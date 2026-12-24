@@ -1,0 +1,57 @@
+'use strict'
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path')
+const {eligible}=require('../src/vision.js')
+const {detect,dir,spec}=require('../src/model.cjs')
+const {prepare,baseline}=require('../src/engine.js')
+const {accumulate,metrics}=require('../tools/score.cjs')
+const w=160,h=128
+function pixels(){
+  const p=new Uint8ClampedArray(w*h*4)
+  for(let i=0;i<w*h;i++)p.set([60+i%w%64,80,106,255],i*4)
+  return p
+}
+function mask(id,score=255){
+  return {side:9,labels:new Uint8Array(81).fill(id),scores:new Uint8Array(81).fill(score),dx:0,dy:0,scale:8/w}
+}
+test('Very small and panoramic inputs use the colour engine alone',async()=>{
+  assert.equal(eligible(128,640),true)
+  assert.equal(eligible(641,128),false)
+  assert.equal(await detect(pixels(),w,127),null)
+})
+test('Both looks react to region identity and ignore ambiguous classes',()=>{
+  const input=pixels(),original=input.slice()
+  const frames=[baseline(input,w,h),... [13,3,1,37].map(id=>prepare(input,w,h,mask(id)))]
+  const local=prepare(input,w,h),uncertain=prepare(input,w,h,mask(1,0))
+  assert.equal(local.vision,'local')
+  assert.deepEqual(frames.slice(1).map(x=>x.regions[0]),['person','sky','architecture','sign'])
+  for(let s=0;s<2;s++){
+    const shift=f=>f.choices[s].pixels.reduce((t,v,i)=>t+Math.abs(v-input[i]),0)
+    const [base,person,sky,building,sign]=frames.map(shift)
+    assert.ok(base<shift(local)&&person<sky&&sky<building&&building<sign)
+    assert.deepEqual(local.choices[s].pixels,uncertain.choices[s].pixels)
+  }
+  assert.deepEqual(input,original)
+})
+test('Extra colour is bounded, introduces no new endpoints and respects alpha',()=>{
+  const p=pixels()
+  for(let i=0;i<p.length;i+=4){p[i]=i%253;p[i+2]=(i>>2)%256;if(i%20===0)p[i+3]=i%255}
+  const old=baseline(p,w,h),out=prepare(p,w,h,mask(37))
+  for(const [s,c] of out.choices.entries())for(let i=0;i<p.length;i++){
+    const a=old.choices[s].pixels[i],b=c.pixels[i]
+    assert.ok(Math.abs(b-a)<=(s?9:7))
+    if(a!==b)assert.ok(b>0&&b<255&&i%4!==3&&p[(i&~3)+3]===255)
+  }
+})
+test('Segmentation scoring excludes unknown truth and penalizes other-class errors',()=>{
+  const m=Array.from({length:8},()=>Array(8).fill(0))
+  accumulate(m,mask(3),4,1,[0,0,7,-1])
+  assert.equal(metrics(m).values[0].iou,2/3)
+})
+test('Verified graph runs end to end with the WASM backend',{skip:!spec.every(e=>fs.existsSync(path.join(dir,e.file)))},async()=>{
+  const p=pixels(),m=await detect(p,w,h)
+  assert.equal(m.labels.length,129*129)
+  assert.ok(m.labels.every(v=>v<=150)&&m.scores.some(v=>v>0))
+  assert.equal(prepare(p,w,h,m).vision,'deeplab')
+})

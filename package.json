@@ -1,0 +1,21 @@
+{
+  "name": "neonhk",
+  "version": "1.0.0",
+  "description": "Local, adaptive Hong Kong colour grading with skin, highlight and shadow protection",
+  "private": true,
+  "scripts": {
+    "render": "node src/export.cjs",
+    "test": "node --test test/*.test.cjs",
+    "model": "node tools/get-model.cjs",
+    "studio": "node studio/build.cjs",
+    "grade": "node src/local.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "sharp": "0.35.6"
+  }
+}

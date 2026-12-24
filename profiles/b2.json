@@ -1,0 +1,10 @@
+{
+  "id":"B2",
+  "revision":"0.2.0",
+  "label":"墨绿夜色 · 暖红霓虹",
+  "mode":"color-only",
+  "scope":"sRGB8",
+  "adaptation":{"medianRange":[31,80],"midtoneDepth":[4.5,16.5],"highlightStart":172,"highlightLimit":245},
+  "palette":{"greenShadow":14.0,"goldLight":24,"redNeon":1.09},
+  "constraints":{"allowSyntheticContent":false,"preserveGeometry":true,"preserveAlpha":true,"allowSpatialOperations":false}
+}

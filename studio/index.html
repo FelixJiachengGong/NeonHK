@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>NeonHK · 港风调色</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.7 12 12 12.5 12 14M12 17h.01"/></symbol>
+ <symbol id="image" viewBox="0 0 24 24"><path d="M21 13v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h6m3 3h7m-3.5-3.5v7M4 18l5-5a2 2 0 0 1 3 0l2 2 2-2a2 2 0 0 1 3 0l2 2"/><circle cx="8.5" cy="8.5" r="1.5"/></symbol>
+ <symbol id="compare" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M12 2v20M6 12h3m6 0h3"/></symbol>
+ <symbol id="full" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l6-6 7 7 3-3 2 2"/></symbol>
+ <symbol id="zoomIn" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+ <symbol id="zoomOut" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+ <symbol id="arrows" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="auto" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></symbol>
+</svg>
+<header><div class="wrap">
+ <h1><svg class="mark" viewBox="0 0 38 34" aria-hidden="true"><path d="M2 26 10 6h7l4 22h7l8-20M10 28l5-13m9 4 5-13"/></svg><b>NEON<span>HK</span></b><small>AI 港风调色</small></h1>
+ <div class="right"><span class="privacy"><svg><use href="#lock"/></svg>照片仅在本机处理</span>
+ <button id="info" aria-label="使用说明与样片来源"><svg><use href="#help"/></svg><span>使用说明</span></button></div>
+</div></header>
+<noscript>请在启用 JavaScript 的浏览器中打开本地文件。照片在本机调色。</noscript>
+<main class="wrap">
+ <section class="workspace" aria-label="照片预览">
+  <div id="stage">
+   <div id="photo" hidden>
+    <canvas id="after" aria-label="调色后"></canvas>
+    <div id="slice"><canvas id="before" aria-label="原片"></canvas></div>
+    <span class="badge" id="left">原片</span><span class="badge" id="right">调色后</span>
+    <div id="divider" role="slider" tabindex="0" aria-label="原片显示比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"><i><svg><use href="#arrows"/></svg></i></div>
+   </div>
+   <button id="empty"><svg><use href="#image"/></svg><strong>选择或拖入照片</strong><span>JPG · PNG · WebP</span></button>
+   <div id="busy" hidden role="status"><i></i>正在本机分析画面…</div>
+  </div>
+  <div class="under">
+   <div class="meta"><span id="demo" hidden>示例</span><strong id="name">尚未选择照片</strong>
+    <button id="clear" class="icon" aria-label="移除当前照片" title="移除当前照片" hidden><svg><use href="#close"/></svg></button>
+   </div>
+   <div class="views" role="group" aria-label="对比方式">
+    <button id="split" aria-pressed="true" title="拖动分界线，比较原片与调色后"><svg><use href="#compare"/></svg>对比</button>
+    <button id="single" aria-pressed="false"><svg><use href="#full"/></svg>调色后</button>
+    <button class="icon" id="zoom" aria-pressed="false" aria-label="放大细节" title="放大细节"><svg><use href="#zoomIn"/></svg></button>
+   </div>
+  </div>
+ </section>
+ <aside>
+  <section class="import">
+   <button id="open"><svg><use href="#image"/></svg>打开照片</button>
+   <input type="file" accept="image/jpeg,image/png,image/webp" id="file" hidden>
+   <p>或拖入 JPG、PNG、WebP 照片</p>
+  </section>
+  <section class="samples" id="samples"><h2>试用样片</h2><div id="examples"></div></section>
+  <section class="looks">
+   <h2>调色强度</h2>
+   <div class="styles" role="group" aria-label="调色强度">
+    <button id="natural" aria-pressed="true"><i></i>自然</button>
+    <button id="vivid" aria-pressed="false"><i></i>明显</button>
+   </div>
+   <p id="desc">轻调冷暖，保留原有光色。</p>
+   <button id="analysis" hidden title="查看 AI 识别区域" aria-haspopup="dialog"></button>
+   <span id="adapt" hidden><svg><use href="#auto"/></svg><span></span></span>
+  </section>
+  <section class="export">
+   <div class="size"><span>PNG</span><span id="size">完整画面</span></div>
+   <button id="save" disabled><svg><use href="#download"/></svg><span>保存调色照片</span></button>
+  </section>
+ </aside>
+</main>
+<div id="drag" hidden>松开以打开照片</div>
+<div id="notice" role="status" aria-live="polite" hidden><span></span><a id="again" hidden>再次下载</a><button class="icon" aria-label="关闭提示"><svg><use href="#close"/></svg></button></div>
+<dialog id="regions" aria-labelledby="regionTitle">
+ <div class="dhead"><h2 id="regionTitle">AI 识别区域</h2><button id="closeRegions" class="icon" aria-label="关闭识别图"><svg><use href="#close"/></svg></button></div>
+ <canvas id="overlay" aria-label="原片和估计的主要区域"></canvas>
+ <div id="legend"></div>
+ <p>彩色标记显示模型较有把握的区域。树影、远景和霓虹可能被误认。分区只影响调色力度，标记不会出现在成片中。</p>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="dhead"><h2 id="guideTitle">使用说明</h2><button class="icon" aria-label="关闭说明" id="exit"><svg><use href="#close"/></svg></button></div>
+ <h3>打开与调色</h3><p>选择一张静态照片，或拖入窗口。默认使用自然档，明显档会突出墨绿暗部和暖红灯光。两档都从原片计算，反复切换不会叠加效果。</p>
+ <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 DeepLab 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
+ <h3>对比与放大</h3><p>左右拖动圆形手柄或用方向键移动分界线。点「调色后」看全图。点放大镜后拖动查看细节，再点一次返回。</p>
+ <h3>本机保存</h3><p>照片只在当前页面内处理。保存时导出完整画面的 PNG，不包含分界线、标记和原始定位信息。大图会等比缩小至约 340 万像素，最长边 5000 像素。保存按钮上方显示实际尺寸。</p>
+ <h3>本地 AI</h3><p>NeonHK 1.0 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型只参与区域判断，照片不会用于训练。</p><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
+</dialog>
+<script id="worker" type="text/plain">/* WORKER */</script>
+<script id="core">/* CORE */</script>
+<script>/* APP */</script>
+</body>
+</html>

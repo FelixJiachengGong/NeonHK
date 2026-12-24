@@ -1,0 +1,4 @@
+interface:
+  display_name: "NeonHK 港风调色"
+  short_description: "用本地智能滤镜处理指定照片，可选自然或明显，另存 PNG 成片"
+  default_prompt: "用 $neonhk 为这张照片做自然档港风调色，保留原片。"
