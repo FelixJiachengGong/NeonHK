@@ -1,6 +1,6 @@
 # NeonHK · 港风智能调色
 
-[**打开在线体验**](https://neonhk.wintry-rain-3871.chatgpt.site)　·　[如何运行](#从源码运行)　·　[评测报告](docs/RESULTS.md)　·　[English](#english)
+[**打开在线体验**](https://neonhk.wintry-rain-3871.chatgpt.site)　·　[**下载离线版**](https://github.com/FelixJiachengGong/NeonHK/releases/download/v1.0.0/NeonHK-1.0.0-offline.zip)　·　[如何运行](#从源码运行)　·　[评测报告](docs/RESULTS.md)　·　[English](#english)
 
 把霓虹的暖红留给招牌，把墨绿留给夜色。NeonHK 在浏览器里区分建筑、行人和山海，为同一张照片的不同区域分配调色力度。无需账号或 API 密钥，你选择的照片留在自己的设备上。
 
@@ -33,6 +33,10 @@
 | 独立源码包 | 34 项自动化测试 |
 
 山体识别较弱，重度偏色与低照度仍可能影响成片。分割指标反映与人工标注的重叠程度，不能衡量审美偏好。详见[逐类指标、测试方法和限制](docs/RESULTS.md)。
+
+## 下载与运行
+
+在 [Releases](https://github.com/FelixJiachengGong/NeonHK/releases/latest) 下载离线版，解压后直接打开 **NeonHK.html**。静态网站部署包也在同一页。
 
 ## 从源码运行
 
