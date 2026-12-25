@@ -10,7 +10,7 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,0))
 let frame=null,style='natural',split=true,percent=42,zoom=false,cx=.5,cy=.5
 let serial=0,revision=0,loading=false,saving=false,cancel=null,receipt=null,timeout=null
 const tags={urban:'建筑和招牌会多加一点颜色。',landscape:'天空和山海少加滤镜色，保留原色。',mixed:'建筑颜色稍浓，天空和植被更自然。',daylight:'白天少加滤镜色，保留白墙和灰面的原色。'}
-const effects={architecture:'建筑和窗格的色彩略浓，亮边会受到保护。',sign:'突出招牌和灯具的颜色，保护亮字边缘。',person:'减轻人物区域的调色，保留自然肤色。',sky:'天空少加滤镜色，保留云层的色调。',water:'水面少加滤镜色，避免蓝色偏青。',land:'山林和草木少加滤镜色，尽量保留原色。',surface:'地面的调色更轻，保留已有倒影。',vehicle:'车辆略微增强原色，保护车灯高光。'}
+const effects={architecture:'建筑和窗格的色彩略浓，亮边会受到保护。',sign:'突出招牌和灯具的颜色，保护亮字边缘。',person:'减轻人物区域的调色，保留自然肤色。',sky:'天空少加滤镜色，保留云层的色调。',water:'水面少加滤镜色，避免蓝色偏青。',sand:'沙地轻调冷暖，保留沙粒原色。',land:'山林和草木少加滤镜色，尽量保留原色。',surface:'地面的调色更轻，保留已有倒影。',vehicle:'车辆略微增强原色，保护车灯高光。'}
 function dismiss(){
   clearTimeout(timeout)
   ui('notice').hidden=true
@@ -32,7 +32,7 @@ function notice(text,error=false,url=null,name=''){
   box.hidden=false
   timeout=setTimeout(dismiss,error?8000:6500)
 }
-const names={architecture:'建筑',sign:'灯牌与灯具',person:'人物',sky:'天空',water:'水面',land:'山林草木',surface:'地面',vehicle:'车辆'}
+const names={architecture:'建筑',sign:'灯牌与灯具',person:'人物',sky:'天空',water:'水面',sand:'沙地',land:'山林草木',surface:'地面',vehicle:'车辆'}
 function state(){
   ui('busy').hidden=!loading
   ui('progress').textContent=!idleWorker&&ui('worker').dataset.path?'正在加载本地调色引擎…':'正在本机分析画面…'
@@ -52,10 +52,12 @@ function state(){
 
   ui('analysis').hidden=!frame
   ui('analysis').disabled=!frame?.mask||loading
-  ui('analysis').textContent=frame?.vision==='deeplab'
+  ui('analysis').textContent=frame?.vision==='pp-mobileseg'
     ?'本地 AI · '+(frame.regions.map(k=>names[k]).join('、')||'已分析画面'):'本地调色 · 基础模式'
   const tag=frame?.mask
-    ?(frame.regions.includes('sign')?'突出灯牌颜色，保留发光文字的细节。'
+    ?(frame.regions.includes('person')&&frame.regions[0]==='person'?effects.person
+      :frame.regions.includes('sand')?effects.sand
+      :frame.regions.includes('sign')?'突出灯牌颜色，保留发光文字的细节。'
       :frame.regions.includes('architecture')?'增强建筑色彩，保留高光细节。'
       :frame.regions.includes('water')?'减轻水面的色偏，保留原有水色。'
       :frame.regions.includes('land')?'减轻滤镜对山林和草木的影响。'
@@ -140,8 +142,8 @@ function compute(input,w,h){
       cancel=()=>{stop();resolve(null)}
       worker.onmessage=e=>{
         if(done)return
-        if(e.data.started){ui('progress').textContent='正在本机识别画面…';return}
-        stop(e.data.vision==='deeplab')
+        if(e.data.started){ui('progress').textContent='正在加载本地 AI 并识别画面…';return}
+        stop(e.data.vision==='pp-mobileseg')
         resolve(e.data)
       }
       worker.onerror=e=>{e.preventDefault();fallback()}
@@ -346,7 +348,7 @@ for(const sample of examples){
 ui('samples').hidden=ui('credits').hidden=!examples.length
 if(examples.length)loadPhoto(null,examples[0])
 else clearPhoto()
-const hues={person:'#fa6784',architecture:'#ba8afa',sign:'#ffd24b',land:'#73ee87',sky:'#639eff',water:'#23f1e5',surface:'#ff9855',vehicle:'#dce971'}
+const hues={person:'#fa6784',architecture:'#ba8afa',sign:'#ffd24b',sand:'#efba76',land:'#73ee87',sky:'#639eff',water:'#23f1e5',surface:'#ff9855',vehicle:'#dce971'}
 ui('closeRegions').onclick=()=>ui('regions').close()
 ui('regions').onclose=()=>{ui('overlay').width=1;ui('legend').replaceChildren()}
 ui('analysis').onclick=()=>{
@@ -383,8 +385,8 @@ ui('analysis').onclick=()=>{
         tc.fillRect(i%m.side,Math.floor(i/m.side),1,1)
       }
     }
-    const sx=m.dx+.5-m.scale/2,sy=m.dy+.5-m.scale/2
-    ctx.drawImage(tiles,sx,sy,w*m.scale,h*m.scale,0,0,shown.width,shown.height)
+    const sx=m.dx+.5-m.scale/2,sy=m.dy+.5-m.scaleY/2
+    ctx.drawImage(tiles,sx,sy,w*m.scale,h*m.scaleY,0,0,shown.width,shown.height)
     for(const btn of legend.children)pressed(btn,btn.dataset.key===selected)
     ui('hint').textContent=!areas.length?'这张照片没有足够明确的大片区域。':selected?effects[selected]:'点选类别可单独查看。彩色标记只用于解释，不会写入照片。'
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>NeonHK · 本地 AI 港风调色</title>
 <meta name="description" content="在浏览器里为你的照片调出老香港的墨绿夜色与暖红霓虹。自动识别建筑、人物与山海，照片无需上传。">
 <meta name="theme-color" content="#0e1012">
@@ -84,15 +84,15 @@
  <div class="dhead"><h2 id="regionTitle">AI 识别区域</h2><button id="closeRegions" class="icon" aria-label="关闭识别图"><svg><use href="#close"/></svg></button></div>
  <canvas id="overlay" aria-label="原片和估计的主要区域"></canvas>
  <div id="legend" role="group" aria-label="单独查看类别"></div><p id="hint" aria-live="polite"></p>
- <p>仅标出较有把握的区域。树影、远景和霓虹可能被误认。</p>
+ <p>仅标出较有把握的区域。发丝、手持物、浪花和远景可能被误认。</p>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="dhead"><h2 id="guideTitle">使用说明</h2><button class="icon" aria-label="关闭说明" id="exit"><svg><use href="#close"/></svg></button></div>
  <h3>打开与调色</h3><p>选择一张静态照片，或拖入窗口。默认使用自然档，明显档会突出墨绿暗部和暖红灯光。两档都从原片计算，反复切换不会叠加效果。</p>
- <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 DeepLab 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
+ <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 PP-MobileSeg 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
  <h3>对比与放大</h3><p>左右拖动圆形手柄或用方向键移动分界线。点「调色后」看全图。点放大镜后拖动查看细节，再点一次返回。</p>
  <h3>本机保存</h3><p>照片只在当前页面内处理。保存时导出完整画面的 PNG，不包含分界线、标记和原始定位信息。大图会等比缩小至约 340 万像素，最长边 5000 像素。保存按钮上方显示实际尺寸。</p>
- <h3>本地 AI</h3><p>NeonHK 1.1 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型对原图和镜像各判断一次，再对齐边界。照片不会用于训练。</p><!-- attribution --><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
+ <h3>本地 AI</h3><p>NeonHK 1.2 · ONNX Runtime Web · PP-MobileSeg / ADE20K。模型识别人物、沙地、水面等区域，再沿原片颜色细化轮廓。照片不会用于训练。</p><!-- attribution --><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
 </dialog>
 <script id="worker" type="text/plain">/* WORKER */</script>
 <script id="core">/* CORE */</script>

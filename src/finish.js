@@ -8,12 +8,12 @@
   const groups={
     architecture:[1,2,9,15,26,33,39,43,49,62,85],
     sign:[37,44,83,88],person:[13],sky:[3],water:[22,27,61,109,129],
-    land:[5,10,17,18,30,35,47,67,69,73],surface:[4,7,12,14,53],
+    sand:[47],land:[5,10,17,18,30,35,67,69,73],surface:[4,7,12,14,53],
     vehicle:[21,81,84,103]
   }
   const names=new Array(151).fill('other')
   for(const [name,ids] of Object.entries(groups))for(const id of ids)names[id]=name
-  const anchor={architecture:.14,sign:.18,person:-.34,sky:-.12,water:-.12,land:-.10,surface:-.13,vehicle:.025,other:0}
+  const anchor={architecture:.14,sign:.18,person:-.34,sky:-.12,water:-.12,sand:-.10,land:-.10,surface:-.13,vehicle:.025,other:0}
   function ramp(a,b,v){return Math.min(1,Math.max(0,(v-a)/(b-a)))}
   function map(mask){
     const {side,labels,scores}=mask
@@ -47,7 +47,7 @@
     const row=m?new Float32Array(m.side):null
     for(let y=0;y<h;y++){
       if(m){
-        const fy=Math.min(m.side-1,m.dy+y*m.scale),iy=Math.floor(fy),t=fy-iy
+        const fy=Math.min(m.side-1,m.dy+y*(m.scaleY??m.scale)),iy=Math.floor(fy),t=fy-iy
         const a=iy*m.side,b=Math.min(iy+1,m.side-1)*m.side
         for(let i=0;i<m.side;i++)row[i]=m.field[a+i]*(1-t)+m.field[b+i]*t
       }
@@ -89,7 +89,7 @@
         }
       }
     }
-    frame.vision=m?'deeplab':'local'
+    frame.vision=m?'pp-mobileseg':'local'
     frame.regions=m?.regions||[]
     return frame
   }

@@ -1,16 +1,20 @@
 'use strict'
-const fs=require('node:fs'),path=require('node:path')
-const {assets}=require('../src/model.cjs')
-function bundle(){
-  const {graph,weights}=assets()
-  function file(pkg,name){return path.resolve(path.dirname(require.resolve('@tensorflow/'+pkg+'/package.json')),'dist',name)}
-  function source(pkg,name){return fs.readFileSync(file(pkg,name),'utf8').split('//# sourceMappingURL=')[0]}
-  const paths={}
-  for(const variant of ['','-simd','-threaded-simd']){
-    const name='tfjs-backend-wasm'+variant+'.wasm'
-    paths[name]='data:application/octet-stream;base64,'+fs.readFileSync(file('tfjs-backend-wasm',name)).toString('base64')
+const fs=require('node:fs'),path=require('node:path'),{gzipSync}=require('node:zlib')
+const {assets,digest}=require('../src/model.cjs')
+function bundle(dir){
+  const root=path.dirname(require.resolve('onnxruntime-web/wasm'))
+  const read=name=>fs.readFileSync(path.join(root,name))
+  const js=name=>read(name).toString().split('//# sourceMappingURL=')[0]
+  function pack(name,data){
+    const compressed=gzipSync(data)
+    const sha=digest(data)
+    if(!dir)return {base64:compressed.toString('base64'),sha}
+    const file=name+'-'+sha.slice(0,12)+(name==='model'?'.onnx.gz':'.wasm.gz')
+    fs.writeFileSync(path.join(dir,file),compressed,{flag:'wx'})
+    return {file,sha}
   }
-  return ['var regeneratorRuntime;',source('tfjs','tf.min.js'),source('tfjs-backend-wasm','tf-backend-wasm.min.js'),
-    'self.NeonAssets='+JSON.stringify({graph,weights:weights.toString('base64'),paths})].join('\n;\n')
+  const files={weights:pack('model',assets()),wasm:pack('runtime',read('ort-wasm-simd-threaded.wasm')),
+    loader:js('ort-wasm-simd-threaded.mjs')}
+  return js('ort.wasm.min.js')+'\n;self.NeonAssets='+JSON.stringify(files)
 }
 module.exports={bundle}

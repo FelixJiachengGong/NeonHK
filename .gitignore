@@ -17,3 +17,4 @@ models/deeplab/
 !docs/studio.jpg
 !docs/regions.jpg
 dist/
+models/pp-mobileseg/

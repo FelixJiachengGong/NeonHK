@@ -14,6 +14,6 @@ async function main(){
     if(digest(bytes)!==sha256)throw Error('Unexpected download: '+file)
     await fs.writeFile(dest,bytes,{flag:'wx'})
   }
-  console.log('Verified DeepLab ADE20K assets')
+  console.log('Verified PP-MobileSeg ADE20K assets')
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1})

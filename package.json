@@ -1,7 +1,7 @@
 {
   "name": "neonhk",
-  "version": "1.1.0",
-  "description": "Private, in-browser Hong Kong colour grading with DeepLab semantic segmentation and TensorFlow.js",
+  "version": "1.2.0",
+  "description": "On-device Hong Kong colour grading with PP-MobileSeg and ONNX Runtime Web",
   "private": true,
   "scripts": {
     "render": "node src/export.cjs",
@@ -16,8 +16,8 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@tensorflow/tfjs": "4.22.0",
-    "@tensorflow/tfjs-backend-wasm": "4.22.0",
-    "sharp": "0.35.6"
+    "onnxruntime-web": "1.22.0",
+    "sharp": "0.35.6",
+    "protobufjs": "7.6.6"
   }
 }

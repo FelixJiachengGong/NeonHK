@@ -9,7 +9,7 @@ function accumulate(matrix,mask,w,h,actual){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const a=actual[y*w+x]
     if(a<0)continue
-    const id=mask.labels[Math.round(mask.dy+y*mask.scale)*mask.side+Math.round(mask.dx+x*mask.scale)]
+    const id=mask.labels[Math.round(mask.dy+y*(mask.scaleY??mask.scale))*mask.side+Math.round(mask.dx+x*mask.scale)]
     matrix[a][transfer[id]]++
   }
 }

@@ -14,4 +14,4 @@ node scripts/grade.cjs "/absolute/path/photo.jpg" --style vivid --output "/absol
 
 支持静态 JPG、PNG、WebP。省略输出路径时在照片旁生成新文件，重名自动编号。指定路径必须是新的 PNG 文件。若用户指定了目录，请在该目录下选择新文件名。
 
-成功后用返回的 output 路径交付成片，报告档位和 verification 中的实际尺寸，reduced 为真时说明等比缩小。vision 为 deeplab 时使用了本地语义分割，可按 regions 解释主要分区。vision 为 local 时只使用光色规则，明确说明未运行分割。失败时按错误信息说明原因，保留原片。不要改用生成式重绘或另套滤镜。
+成功后用返回的 output 路径交付成片，报告档位和 verification 中的实际尺寸，reduced 为真时说明等比缩小。vision 为 pp-mobileseg 时使用了本地语义分割，可按 regions 解释主要分区。vision 为 local 时只使用光色规则，明确说明未运行分割。失败时按错误信息说明原因，保留原片。不要改用生成式重绘或另套滤镜。

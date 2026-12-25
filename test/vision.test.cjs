@@ -51,9 +51,9 @@ test('Segmentation scoring excludes unknown truth and penalizes other-class erro
 })
 test('Verified graph runs end to end with the WASM backend',{skip:!spec.every(e=>fs.existsSync(path.join(dir,e.file)))},async()=>{
   const p=pixels(),m=await detect(p,w,h)
-  assert.equal(m.labels.length,257*257)
+  assert.equal(m.labels.length,511*511)
   assert.ok(m.labels.every(v=>v<=150)&&m.scores.some(v=>v>0))
-  assert.equal(prepare(p,w,h,m).vision,'deeplab')
+  assert.equal(prepare(p,w,h,m).vision,'pp-mobileseg')
 })
 test('Guided boundaries stay aligned and do not mix colour into the source',()=>{
  const {refine}=require('../src/vision.js'),m=mask(1),p=pixels()
@@ -65,4 +65,18 @@ test('Guided boundaries stay aligned and do not mix colour into the source',()=>
  assert.equal(n.scale,2*m.scale)
  assert.equal(n.scores[0],0)
  assert.deepEqual(p,copy)
+})
+test('Sand is its own category, distinct from foliage and seawater',()=>{
+  const input=pixels()
+  assert.deepEqual([47,5,27].map(id=>prepare(input,w,h,mask(id)).regions[0]),['sand','land','water'])
+})
+test('A portrait uses independent row and column scales',()=>{
+  const matrix=Array.from({length:8},()=>Array(8).fill(0))
+  const m=mask(3)
+  m.labels.fill(27,45)
+  m.scale=4
+  m.scaleY=2
+  accumulate(matrix,m,3,5,[0,0,0,0,0,0,0,0,0,4,4,4,4,4,4])
+  assert.equal(matrix[0][0],9)
+  assert.equal(matrix[4][4],6)
 })

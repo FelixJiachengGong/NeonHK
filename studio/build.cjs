@@ -11,7 +11,7 @@ async function build(list,output,{ai=true,web=false,repo=''}={}){
       throw Error('Expected a title, creator, source and license for each example')
     const img=sharp(path.resolve(path.dirname(list),photo)).autoOrient().toColourspace('srgb')
     const jpeg=async(source,quality)=>'data:image/jpeg;base64,'+(await source.jpeg({quality,chromaSubsampling:'4:4:4'}).toBuffer()).toString('base64')
-    const src=list===path.resolve(__dirname,'../demo/photos.json')
+    const src=path.resolve(list)===path.resolve(__dirname,'../demo/photos.json')
       ?'data:image/jpeg;base64,'+(await fs.readFile(path.join(__dirname,'../demo',photo))).toString('base64')
       :await jpeg(img.clone().resize(1800,1800,{fit:'inside',withoutEnlargement:true}),94)
     const thumb=await jpeg(img.clone().resize(256,170,{fit:'cover'}),86)
@@ -23,7 +23,7 @@ async function build(list,output,{ai=true,web=false,repo=''}={}){
   const core=['globalThis.NeonProfile='+json(profile),...await Promise.all(kernels.map(k=>read('../src/'+k+'.js')))].join('\n;\n')
   const script=['const examples='+json(scenes),await read('rgba.js'),await read('app.js')].join('\n;\n')
   const css=await read('style.css')
-  const worker=(ai?require('./bundle.cjs').bundle():'')+'\n;\n'+await read('worker.js')
+  const worker=(ai?require('./bundle.cjs').bundle(web?path.dirname(output):null):'')+'\n;\n'+await read('worker.js')
   if(/<\/script/i.test(worker))throw Error('Invalid worker source')
   const dir=path.dirname(output)
   const engine=core+'\n;'+worker
