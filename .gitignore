@@ -16,5 +16,6 @@ models/deeplab/
 !demo/sai-kung.jpg
 !docs/studio.jpg
 !docs/regions.jpg
+!docs/coast.jpg
 dist/
 models/pp-mobileseg/
