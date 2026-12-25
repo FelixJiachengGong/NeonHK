@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>NeonHK · 本地 AI 港风调色</title>
 <meta name="description" content="在浏览器里为你的照片调出老香港的墨绿夜色与暖红霓虹。自动识别建筑、人物与山海，照片无需上传。">
 <meta name="theme-color" content="#0e1012">
@@ -258,17 +258,17 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
  <div class="dhead"><h2 id="regionTitle">AI 识别区域</h2><button id="closeRegions" class="icon" aria-label="关闭识别图"><svg><use href="#close"/></svg></button></div>
  <canvas id="overlay" aria-label="原片和估计的主要区域"></canvas>
  <div id="legend" role="group" aria-label="单独查看类别"></div><p id="hint" aria-live="polite"></p>
- <p>仅标出较有把握的区域。树影、远景和霓虹可能被误认。</p>
+ <p>仅标出较有把握的区域。发丝、手持物、浪花和远景可能被误认。</p>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="dhead"><h2 id="guideTitle">使用说明</h2><button class="icon" aria-label="关闭说明" id="exit"><svg><use href="#close"/></svg></button></div>
  <h3>打开与调色</h3><p>选择一张静态照片，或拖入窗口。默认使用自然档，明显档会突出墨绿暗部和暖红灯光。两档都从原片计算，反复切换不会叠加效果。</p>
- <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 DeepLab 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
+ <p>点「本地 AI」查看识别区域。窗格、招牌附近可以稍浓，开阔的天空、海水和山林会少加颜色。本机使用 PP-MobileSeg 模型估计画面区域，再结合原片的线条和光色调节力度。逆光和树影可能影响识别。模型不可用、图片太小或比例极端时，自动使用本地规则。</p>
  <h3>对比与放大</h3><p>左右拖动圆形手柄或用方向键移动分界线。点「调色后」看全图。点放大镜后拖动查看细节，再点一次返回。</p>
  <h3>本机保存</h3><p>照片只在当前页面内处理。保存时导出完整画面的 PNG，不包含分界线、标记和原始定位信息。大图会等比缩小至约 340 万像素，最长边 5000 像素。保存按钮上方显示实际尺寸。</p>
- <h3>本地 AI</h3><p>NeonHK 1.1 · TensorFlow.js 4.22 · DeepLab MobileNetV2 / ADE20K。模型对原图和镜像各判断一次，再对齐边界。照片不会用于训练。</p><p><a href="THIRD_PARTY.txt" target="_blank" rel="noreferrer">第三方软件与样片许可</a></p><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
+ <h3>本地 AI</h3><p>NeonHK 1.2 · ONNX Runtime Web · PP-MobileSeg / ADE20K。模型识别人物、沙地、水面等区域，再沿原片颜色细化轮廓。照片不会用于训练。</p><p><a href="THIRD_PARTY.txt" target="_blank" rel="noreferrer">第三方软件与样片许可</a></p><section id="credits"><h3>样片来源</h3><p>以下样片已缩放，调色版本沿用各自许可。点外部来源链接会访问对应网站。</p></section>
 </dialog>
-<script id="worker" data-path="engine-df4728254bc0.js" type="text/plain"></script>
+<script id="worker" data-path="engine-2cb2535c7783.js" type="text/plain"></script>
 <script id="core">globalThis.NeonProfile={"id":"B2.1","revision":"0.2.1","label":"墨绿夜色 · 暖红霓虹","mode":"color-only","scope":"sRGB8","adaptation":{"medianRange":[31,80],"midtoneDepth":[4.5,16.5],"highlightStart":172,"highlightLimit":245},"palette":{"greenShadow":14,"goldLight":28,"redNeon":1.11},"constraints":{"allowSyntheticContent":false,"preserveGeometry":true,"preserveAlpha":true,"allowSpatialOperations":true},"extends":"b2"}
 ;
 /* NeonHK. Shared sRGB pixel kernel. No file, network, or canvas access here. */
@@ -1050,12 +1050,12 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
   const groups={
     architecture:[1,2,9,15,26,33,39,43,49,62,85],
     sign:[37,44,83,88],person:[13],sky:[3],water:[22,27,61,109,129],
-    land:[5,10,17,18,30,35,47,67,69,73],surface:[4,7,12,14,53],
+    sand:[47],land:[5,10,17,18,30,35,67,69,73],surface:[4,7,12,14,53],
     vehicle:[21,81,84,103]
   }
   const names=new Array(151).fill('other')
   for(const [name,ids] of Object.entries(groups))for(const id of ids)names[id]=name
-  const anchor={architecture:.14,sign:.18,person:-.34,sky:-.12,water:-.12,land:-.10,surface:-.13,vehicle:.025,other:0}
+  const anchor={architecture:.14,sign:.18,person:-.34,sky:-.12,water:-.12,sand:-.10,land:-.10,surface:-.13,vehicle:.025,other:0}
   function ramp(a,b,v){return Math.min(1,Math.max(0,(v-a)/(b-a)))}
   function map(mask){
     const {side,labels,scores}=mask
@@ -1089,7 +1089,7 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
     const row=m?new Float32Array(m.side):null
     for(let y=0;y<h;y++){
       if(m){
-        const fy=Math.min(m.side-1,m.dy+y*m.scale),iy=Math.floor(fy),t=fy-iy
+        const fy=Math.min(m.side-1,m.dy+y*(m.scaleY??m.scale)),iy=Math.floor(fy),t=fy-iy
         const a=iy*m.side,b=Math.min(iy+1,m.side-1)*m.side
         for(let i=0;i<m.side;i++)row[i]=m.field[a+i]*(1-t)+m.field[b+i]*t
       }
@@ -1131,7 +1131,7 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
         }
       }
     }
-    frame.vision=m?'deeplab':'local'
+    frame.vision=m?'pp-mobileseg':'local'
     frame.regions=m?.regions||[]
     return frame
   }
@@ -1192,30 +1192,25 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
 })
 
 ;
-/* DeepLab MobileNetV2 ADE20K. Run the frozen graph to its low-resolution
-   logits, avoiding a 513x513x151 tensor. Codes follow TFJS DeepLab. */
+/* PP-MobileSeg ADE20K. Convert the 150 zero-based model classes to the
+   one-based labels used by the grading engine and evaluation code. */
 (function(root,make){
   if(typeof module!=='undefined'&&module.exports)module.exports=make()
   else root.NeonVision=make()
 })(globalThis,()=>{
   'use strict'
-  const size=513,side=129
-  function infer(tf,model,input,w,h){
-    const scale=512/Math.max(w-1,h-1)
-    const dx=(512-(w-1)*scale)/2,dy=(512-(h-1)*scale)/2
-    const image=new Int32Array(size*size*3).fill(128)
-    // Average four subpixels when reducing a large source. Bilinear
-    // sampling also keeps thin features stable on small images.
-    const step=Math.max(0,.25/scale-.125)
+  const size=512,side=256
+  async function infer(ort,model,input,w,h){
+    const image=new Float32Array(size*size*3)
+    const scale=(size-1)/(w-1),scaleY=(size-1)/(h-1)
+    const step=Math.max(0,.25/scale-.125),stepY=Math.max(0,.25/scaleY-.125)
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-      const u=(x-dx)/scale,v=(y-dy)/scale
-      if(u<-.5||v<-.5||u>w-.5||v>h-.5)continue
-      const i=3*(y*size+x)
+      const u=x/scale,v=y/scaleY,i=y*size+x
       let r=0,g=0,b=0
-      const n=step>0?4:1
+      const n=step>0||stepY>0?4:1
       for(let j=0;j<n;j++){
         const px=Math.min(w-1,Math.max(0,u+((j&1)?step:-step)))
-        const py=Math.min(h-1,Math.max(0,v+((j&2)?step:-step)))
+        const py=Math.min(h-1,Math.max(0,v+((j&2)?stepY:-stepY)))
         const x0=Math.floor(px),y0=Math.floor(py),fx=px-x0,fy=py-y0
         for(let q=0;q<4;q++){
           const k=4*((y0+(q>>1))*w+x0+(q&1))
@@ -1225,48 +1220,36 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
           r+=a*input[k];g+=a*input[k+1];b+=a*input[k+2]
         }
       }
-      image[i]=Math.round(r/n);image[i+1]=Math.round(g/n);image[i+2]=Math.round(b/n)
+      image[i]=(r/n/255-.485)/.229
+      image[size*size+i]=(g/n/255-.456)/.224
+      image[2*size*size+i]=(b/n/255-.406)/.225
     }
-    function predict(){
-      return tf.tidy(()=>{
-        const tensor=tf.tensor4d(image,[1,size,size,3],'int32')
-        const logits=model.execute(tensor,'logits/semantic/BiasAdd')
-        if(logits.shape.join()!=='1,129,129,151')throw Error('Unexpected segmentation shape')
-        return logits.dataSync().slice()
-      })
+    const tensor=new ort.Tensor('float32',image,[1,3,size,size])
+    const result=await model.run({[model.inputNames[0]]:tensor})
+    const out=result[model.outputNames[0]]
+    if(out.dims.join()!=='1,150,256,256')throw Error('Unexpected segmentation shape')
+    const n=side*side,labels=new Uint8Array(n),scores=new Uint8Array(n)
+    const best=new Float32Array(n).fill(-Infinity),next=best.slice()
+    const data=out.data
+    for(let c=0;c<150;c++)for(let i=0;i<n;i++){
+      const value=data[c*n+i]
+      if(value>best[i]){next[i]=best[i];best[i]=value;labels[i]=c+1}
+      else if(value>next[i])next[i]=value
     }
-    const front=predict()
-    for(let y=0;y<size;y++)for(let x=0;x<(size>>1);x++){
-      const a=3*(y*size+x),b=3*(y*size+size-1-x)
-      for(let j=0;j<3;j++){
-        const value=image[a+j];image[a+j]=image[b+j];image[b+j]=value
-      }
-    }
-    const mirror=predict()
-    const labels=new Uint8Array(side*side),scores=new Uint8Array(side*side)
-    for(let i=0;i<labels.length;i++){
-      const j=i+side-1-2*(i%side)
-      let first=-Infinity,second=-Infinity,label=0
-      for(let c=0;c<151;c++){
-        const value=(front[i*151+c]+mirror[j*151+c])/2
-        if(value>first){second=first;first=value;label=c}
-        else if(value>second)second=value
-      }
-      labels[i]=label
-      scores[i]=Math.round(255*Math.min(1,Math.max(0,(first-second-.3)/2.2)))
-    }
-    return {side,labels,scores,dx:dx/4,dy:dy/4,scale:scale/4}
+    out.dispose()
+    for(let i=0;i<n;i++)scores[i]=Math.round(255*Math.min(1,(best[i]-next[i])/2))
+    return {side,labels,scores,dx:0,dy:0,scale:(side-1)/(w-1),scaleY:(side-1)/(h-1)}
   }
   // Upsample labels with the ORIGINAL image as a guide. Adjacent predictions
   // vote more if they match this pixel's colour. No RGB is written back.
   function refine(mask,input,w,h){
-    const {side,dx,dy,scale}=mask,n=side*2-1
+    const {side,dx,dy,scale,scaleY=scale}=mask,n=side*2-1
     const labels=new Uint8Array(n*n),scores=new Uint8Array(n*n)
     const rgb=new Uint8Array(n*n*3)
     const left=Math.ceil(dx*2),top=Math.ceil(dy*2)
     for(let y=top;y<n-top;y++)for(let x=left;x<n-left;x++){
       const i=(y*n+x)*3
-      const k=4*(Math.round((y/2-dy)/scale)*w+Math.round((x/2-dx)/scale))
+      const k=4*(Math.round((y/2-dy)/scaleY)*w+Math.round((x/2-dx)/scale))
       if(input[k+3]!==255){rgb[i]=rgb[i+1]=rgb[i+2]=128;continue}
       rgb[i]=input[k];rgb[i+1]=input[k+1];rgb[i+2]=input[k+2]
     }
@@ -1296,15 +1279,12 @@ dialog p{line-height:1.75;margin-top:7px;color:#c2c4cc}
       labels[p]=id
       scores[p]=Math.min(255,Math.round(q/total))
     }
-    return {side:n,dx:dx*2,dy:dy*2,scale:scale*2,labels,scores}
+    return {side:n,dx:dx*2,dy:dy*2,scale:scale*2,scaleY:scaleY*2,labels,scores}
   }
-  async function init(tf,graph,weightData){
-    tf.env().set('WASM_HAS_MULTITHREAD_SUPPORT',false)
-    if(!await tf.setBackend('wasm'))throw Error('WASM unavailable')
-    await tf.ready()
-    const model=await tf.loadGraphModel(tf.io.fromMemory({modelTopology:graph.modelTopology,
-      weightSpecs:graph.weightsManifest[0].weights,weightData}))
-    return (input,w,h)=>refine(infer(tf,model,input,w,h),input,w,h)
+  async function init(ort,weights){
+    ort.env.wasm.numThreads=1
+    const model=await ort.InferenceSession.create(weights,{executionProviders:['wasm']})
+    return async(input,w,h)=>refine(await infer(ort,model,input,w,h),input,w,h)
   }
   function eligible(w,h){return Math.min(w,h)>=128&&Math.max(w,h)<=Math.min(w,h)*5}
   return {init,eligible,refine}
@@ -1409,7 +1389,7 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,0))
 let frame=null,style='natural',split=true,percent=42,zoom=false,cx=.5,cy=.5
 let serial=0,revision=0,loading=false,saving=false,cancel=null,receipt=null,timeout=null
 const tags={urban:'建筑和招牌会多加一点颜色。',landscape:'天空和山海少加滤镜色，保留原色。',mixed:'建筑颜色稍浓，天空和植被更自然。',daylight:'白天少加滤镜色，保留白墙和灰面的原色。'}
-const effects={architecture:'建筑和窗格的色彩略浓，亮边会受到保护。',sign:'突出招牌和灯具的颜色，保护亮字边缘。',person:'减轻人物区域的调色，保留自然肤色。',sky:'天空少加滤镜色，保留云层的色调。',water:'水面少加滤镜色，避免蓝色偏青。',land:'山林和草木少加滤镜色，尽量保留原色。',surface:'地面的调色更轻，保留已有倒影。',vehicle:'车辆略微增强原色，保护车灯高光。'}
+const effects={architecture:'建筑和窗格的色彩略浓，亮边会受到保护。',sign:'突出招牌和灯具的颜色，保护亮字边缘。',person:'减轻人物区域的调色，保留自然肤色。',sky:'天空少加滤镜色，保留云层的色调。',water:'水面少加滤镜色，避免蓝色偏青。',sand:'沙地轻调冷暖，保留沙粒原色。',land:'山林和草木少加滤镜色，尽量保留原色。',surface:'地面的调色更轻，保留已有倒影。',vehicle:'车辆略微增强原色，保护车灯高光。'}
 function dismiss(){
   clearTimeout(timeout)
   ui('notice').hidden=true
@@ -1431,7 +1411,7 @@ function notice(text,error=false,url=null,name=''){
   box.hidden=false
   timeout=setTimeout(dismiss,error?8000:6500)
 }
-const names={architecture:'建筑',sign:'灯牌与灯具',person:'人物',sky:'天空',water:'水面',land:'山林草木',surface:'地面',vehicle:'车辆'}
+const names={architecture:'建筑',sign:'灯牌与灯具',person:'人物',sky:'天空',water:'水面',sand:'沙地',land:'山林草木',surface:'地面',vehicle:'车辆'}
 function state(){
   ui('busy').hidden=!loading
   ui('progress').textContent=!idleWorker&&ui('worker').dataset.path?'正在加载本地调色引擎…':'正在本机分析画面…'
@@ -1451,10 +1431,12 @@ function state(){
 
   ui('analysis').hidden=!frame
   ui('analysis').disabled=!frame?.mask||loading
-  ui('analysis').textContent=frame?.vision==='deeplab'
+  ui('analysis').textContent=frame?.vision==='pp-mobileseg'
     ?'本地 AI · '+(frame.regions.map(k=>names[k]).join('、')||'已分析画面'):'本地调色 · 基础模式'
   const tag=frame?.mask
-    ?(frame.regions.includes('sign')?'突出灯牌颜色，保留发光文字的细节。'
+    ?(frame.regions.includes('person')&&frame.regions[0]==='person'?effects.person
+      :frame.regions.includes('sand')?effects.sand
+      :frame.regions.includes('sign')?'突出灯牌颜色，保留发光文字的细节。'
       :frame.regions.includes('architecture')?'增强建筑色彩，保留高光细节。'
       :frame.regions.includes('water')?'减轻水面的色偏，保留原有水色。'
       :frame.regions.includes('land')?'减轻滤镜对山林和草木的影响。'
@@ -1539,8 +1521,8 @@ function compute(input,w,h){
       cancel=()=>{stop();resolve(null)}
       worker.onmessage=e=>{
         if(done)return
-        if(e.data.started){ui('progress').textContent='正在本机识别画面…';return}
-        stop(e.data.vision==='deeplab')
+        if(e.data.started){ui('progress').textContent='正在加载本地 AI 并识别画面…';return}
+        stop(e.data.vision==='pp-mobileseg')
         resolve(e.data)
       }
       worker.onerror=e=>{e.preventDefault();fallback()}
@@ -1745,7 +1727,7 @@ for(const sample of examples){
 ui('samples').hidden=ui('credits').hidden=!examples.length
 if(examples.length)loadPhoto(null,examples[0])
 else clearPhoto()
-const hues={person:'#fa6784',architecture:'#ba8afa',sign:'#ffd24b',land:'#73ee87',sky:'#639eff',water:'#23f1e5',surface:'#ff9855',vehicle:'#dce971'}
+const hues={person:'#fa6784',architecture:'#ba8afa',sign:'#ffd24b',sand:'#efba76',land:'#73ee87',sky:'#639eff',water:'#23f1e5',surface:'#ff9855',vehicle:'#dce971'}
 ui('closeRegions').onclick=()=>ui('regions').close()
 ui('regions').onclose=()=>{ui('overlay').width=1;ui('legend').replaceChildren()}
 ui('analysis').onclick=()=>{
@@ -1782,8 +1764,8 @@ ui('analysis').onclick=()=>{
         tc.fillRect(i%m.side,Math.floor(i/m.side),1,1)
       }
     }
-    const sx=m.dx+.5-m.scale/2,sy=m.dy+.5-m.scale/2
-    ctx.drawImage(tiles,sx,sy,w*m.scale,h*m.scale,0,0,shown.width,shown.height)
+    const sx=m.dx+.5-m.scale/2,sy=m.dy+.5-m.scaleY/2
+    ctx.drawImage(tiles,sx,sy,w*m.scale,h*m.scaleY,0,0,shown.width,shown.height)
     for(const btn of legend.children)pressed(btn,btn.dataset.key===selected)
     ui('hint').textContent=!areas.length?'这张照片没有足够明确的大片区域。':selected?effects[selected]:'点选类别可单独查看。彩色标记只用于解释，不会写入照片。'
   }
